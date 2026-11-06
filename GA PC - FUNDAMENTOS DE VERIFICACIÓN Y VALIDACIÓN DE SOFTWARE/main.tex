@@ -1,0 +1,331 @@
+% !TeX program = pdflatex
+% Plantilla institucional editable — UTEQ | Verificación y Validación de Software
+% Compatible con Overleaf usando pdfLaTeX (compilador predeterminado).
+\documentclass[12pt,a4paper,oneside]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+% NewTX es una fuente tipo Times compatible con pdfLaTeX y Overleaf.
+% Para la fuente exacta Times New Roman sería necesario usar XeLaTeX.
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[a4paper,top=2.25cm,bottom=2.2cm,left=2.4cm,right=2.2cm,headheight=28pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\definecolor{azul}{HTML}{122A46}
+\definecolor{azulmedio}{HTML}{254B71}
+\definecolor{turquesa}{HTML}{008D95}
+\definecolor{dorado}{HTML}{E2B45E}
+\definecolor{tint}{HTML}{F3F7FA}
+\definecolor{gris}{HTML}{566579}
+\definecolor{borde}{HTML}{D8E2EB}
+\definecolor{codigo}{HTML}{F7F9FC}
+\definecolor{verdeorcid}{HTML}{A6CE39}
+% =================== DATOS EDITABLES ===================
+\newcommand{\universidad}{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}
+\newcommand{\facultad}{FACULTAD DE CIENCIAS DE LA COMPUTACIÓN}
+\newcommand{\carrera}{CARRERA DE INGENIERÍA DE SOFTWARE}
+\newcommand{\materia}{Verificación y Validación de Software}
+\newcommand{\tema}{Plataforma de Ventas con Módulo de Recomendación Basado en Inteligencia Artificial para el Soporte de Ventas en Establecimientos Eléctricos}
+\newcommand{\estudiante}{Gilces Carranza Jose Ignacio}
+\newcommand{\docente}{Ing. Jose Steven Cordero Bazurto}
+\newcommand{\orcidestudiante}{0000-0000-0000-0000} % Reemplace con su ORCID real
+\newcommand{\curso}{5to Nivel — Paralelo B (Grupo 6)}
+\newcommand{\fechaentrega}{29 de octubre de 2026}
+\newcommand{\lugar}{Quevedo -- Ecuador}
+\newcommand{\anio}{2026}
+% Colocar el escudo en logos/logo-uteq.png (carpeta logos junto al .tex).
+% Si no existe, se muestra un monograma decorativo.
+\newcommand{\logoinstitucional}{%
+  \IfFileExists{logos/logo-uteq.png}{\includegraphics[height=3.1cm,keepaspectratio]{logos/logo-uteq.png}}{%
+  \IfFileExists{logo/logo-uteq.png}{\includegraphics[height=3.1cm,keepaspectratio]{logo/logo-uteq.png}}{%
+    \begin{tikzpicture}\draw[turquesa,line width=1.5pt] (0,0) circle (1.12);
+    \node[font=\bfseries\Large,text=azul] at (0,0) {UTEQ};\end{tikzpicture}}}}
+\newcommand{\orcidperfil}{\href{https://orcid.org/\orcidestudiante}{\tikz[baseline=-0.15em]{\node[circle,fill=verdeorcid,inner sep=1.8pt,text=white,font=\sffamily\bfseries\scriptsize]{iD};}\enspace\textcolor{black}{\orcidestudiante}}}
+% Numeraciones con punto final: 1. Introducción / 2.1. Objetivo general
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdftitle={\tema},pdfauthor={\estudiante}}
+\addto\captionsspanish{\renewcommand{\contentsname}{Contenido}\renewcommand{\listfigurename}{Índice de figuras}\renewcommand{\listtablename}{Índice de tablas}}
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black}}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{19pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+\titlecontents{section}[0em]{\vspace{4pt}\bfseries\color{black}}{\contentslabel{2.2em}}{}{\titlerule*[0.6pc]{.}\contentspage}
+\captionsetup{font=small,labelfont={bf,color=black},labelsep=period}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textbf{UTEQ}\enspace|\enspace Ingeniería de Software}
+\fancyhead[R]{\small Informe académico}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borde}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\footrulewidth}{0pt}
+\newtcolorbox{destacado}[1][]{enhanced,breakable,colback=tint,colframe=borde,boxrule=.6pt,arc=2mm,
+  borderline west={3pt}{0pt}{turquesa},left=13pt,right=11pt,top=9pt,bottom=9pt,#1}
+\newtcolorbox{resultado}[1][]{enhanced,breakable,colback=white,colframe=turquesa!55,boxrule=.75pt,arc=2mm,
+ title={\bfseries Resultado o hallazgo},coltitle=black,colbacktitle=tint,#1}
+\lstdefinestyle{estiloUTEQ}{backgroundcolor=\color{codigo},basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{black}\bfseries,commentstyle=\color{black}\itshape,
+  stringstyle=\color{black},numbers=left,numberstyle=\tiny\color{black},
+  numbersep=10pt,stepnumber=1,frame=single,rulecolor=\color{borde},framesep=8pt,
+  breaklines=true,breakatwhitespace=false,showstringspaces=false,tabsize=2,
+  keepspaces=true,columns=fullflexible,captionpos=b,xleftmargin=7pt,xrightmargin=3pt}
+\lstset{style=estiloUTEQ}
+\renewcommand{\lstlistingname}{Código}
+\renewcommand{\lstlistlistingname}{Índice de códigos}
+% Recuadro para una fotografía aún no disponible. Sustituir por \includegraphics.
+\newcommand{\imagenplaceholder}[1]{\begin{tikzpicture}
+ \node[draw=borde,fill=tint,rounded corners=3pt,minimum width=.89\linewidth,
+ minimum height=5.4cm,align=center,text=black,font=] {\Large\bfseries Evidencia fotográfica\\[6pt]\normalsize #1\\[7pt]\small Reemplazar con \texttt{\textbackslash includegraphics}};
+ \end{tikzpicture}}
+\begin{document}
+% ========================= PORTADA =========================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[azul] (current page.north west) rectangle ([yshift=-1.05cm]current page.north east);
+  \fill[turquesa] ([yshift=-1.05cm]current page.north west) rectangle ([yshift=-1.12cm]current page.north east);
+  \fill[azul] ([yshift=1.05cm]current page.south west) rectangle (current page.south east);
+  \fill[dorado] ([xshift=1.8cm,yshift=1.05cm]current page.south west) rectangle
+  ([xshift=5.7cm,yshift=1.12cm]current page.south west);
+\end{tikzpicture}
+\vspace*{0.35cm}
+\begin{center}
+\logoinstitucional\\[0.55cm]
+{\normalsize\bfseries\color{black}\universidad}\\[0.16cm]
+{\small\color{black}\facultad}\\[0.12cm]
+{\small\bfseries\color{black}\carrera}
+\end{center}
+\vspace{1.0cm}
+\begin{center}
+{\small\bfseries\color{black}\MakeUppercase{INFORME ACADÉMICO -- PRÁCTICA EN CLASE}}\\[0.4cm]
+{\fontsize{19}{23}\selectfont\bfseries\color{black}\tema}\\[0.5cm]
+{\color{dorado}\rule{3.7cm}{2pt}}\\[0.35cm]
+{\large\color{black}\materia}
+\end{center}
+\vfill
+\begin{tcolorbox}[colback=tint,colframe=borde,arc=2mm,boxrule=.7pt,left=15pt,right=15pt,top=10pt,bottom=10pt]
+% Ambas columnas centradas verticalmente para alinear etiqueta y valor.
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}m{3.1cm}>{\raggedright\arraybackslash}m{10.7cm}@{}}
+Integrantes: & Gilces Carranza Jose Ignacio (Scrum Master / Backend) \\
+             & Morán Frixon (Base de Datos) \\
+             & Vera Charlie (Frontend) \\
+Docente:     & \docente \\
+Curso:       & \curso \\
+Entrega:     & \fechaentrega
+\end{tabular}
+\end{tcolorbox}
+\vspace{0.5cm}
+\begin{center}{\bfseries\color{black}\lugar\quad |\quad\anio}\end{center}
+\vspace{0.25cm}
+\end{titlepage}
+
+% ========================= PRELIMINARES =========================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+% Activar estos índices si el documento contiene varias figuras o tablas:
+% \listoffigures\clearpage
+% \listoftables\clearpage
+% \lstlistoflistings\clearpage
+\pagenumbering{arabic}
+% ========================= CUERPO DEL INFORME =========================
+
+\section{Fundamentos de Verificación y Validación de Software}
+
+\subsection{Definición de verificación y validación}
+Dentro del área de ingeniería de software, la \textbf{verificación} abarca las tareas técnicas y revisiones orientadas a comprobar que cada componente cumpla cabalmente con las especificaciones establecidas de antemano~\cite[cap.~17, p.~384]{pressman2010}. Autores como Sommerville~\cite[cap.~4, p.~83]{sommerville2011} y Pressman~\cite[cap.~17, p.~384]{pressman2010} señalan que este control recae sobre los artefactos intermedios del proyecto, respondiendo a la conocida formulación de Boehm: \textit{«¿Se está construyendo el producto correctamente?»}. En la práctica, implica ejecutar inspecciones de código, análisis estático, revisiones formales y pruebas unitarias con el fin de atajar fallas antes de que contaminen fases posteriores~\cite{myers2011,ieee829}.
+
+Por su parte, la \textbf{validación} busca confirmar que el software terminado realmente resuelva las necesidades del cliente y funcione de manera adecuada en su entorno de trabajo diario~\cite[cap.~4, p.~110]{sommerville2011}. Como resume Pressman~\cite[cap.~17, p.~384]{pressman2010}, aquí se plantea la interrogante complementaria: \textit{«¿Se está construyendo el producto correcto?»}. Su objetivo primordial radica en comprobar aspectos funcionales, de interfaz y de rendimiento directamente con los usuarios bajo condiciones reales de operación~\cite{myers2011}.
+
+\subsection{Principales diferencias entre verificación y validación}
+Tanto Sommerville~\cite[cap.~4, pp.~84--86]{sommerville2011} como Pressman~\cite[cap.~17, pp.~384--387]{pressman2010} coinciden en que la verificación fiscaliza el apego del código a los modelos de diseño, mientras que la validación mide la utilidad del producto frente a la rutina laboral del usuario~\cite[cap.~14, pp.~339--340]{pressman2010}. La Tabla~\ref{tab:diferencias_vyv} sintetiza estos contrastes.
+
+\begin{table}[H]\centering
+\caption{Diferencias esenciales entre verificación y validación}\label{tab:diferencias_vyv}
+\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.2cm}X X@{}}
+\toprule
+Criterio & Verificación de Software & Validación de Software \\ \midrule
+Pregunta clave & ¿Se está construyendo el producto correctamente?~\cite{pressman2010} & ¿Se está construyendo el producto correcto?~\cite{pressman2010} \\
+Foco de evaluación & Conformidad con la especificación técnica y el diseño algorítmico~\cite{sommerville2011}. & Satisfacción de las metas del usuario final y del negocio~\cite{pressman2010}. \\
+Mecanismos & Revisiones técnicas, análisis formal y pruebas unitarias/componentes~\cite{pressman2010,myers2011}. & Pruebas de aceptación, prototipos y evaluación de usabilidad~\cite{sommerville2011,pressman2010}. \\
+Momento de aplicación & Continuo durante todas las etapas de la ingeniería de software. & Sobre incrementos integrados, versiones ejecutables y entrega final. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Objetivos y limitaciones de V\&V}
+El propósito central de V\&V radica en detectar inconsistencias a tiempo para mitigar el efecto de \textit{amplificación del defecto}~\cite[cap.~15, pp.~356--357]{pressman2010}. Cifras recopiladas por Boehm, Basili y Pressman~\cite[cap.~14, p.~347]{pressman2010} demuestran la disparidad de costos: solventar un error en fase de requerimientos ronda los US\$139, mientras que ese mismo fallo inadvertido llega a demandar US\$7\,136 en pruebas de sistema o US\$14\,102 durante el mantenimiento. Sommerville~\cite[cap.~4, p.~110]{sommerville2011} subraya igualmente el impacto económico que provocan las fallas heredadas de requisitos mal planteados.
+
+Respecto a las limitaciones que condicionan estas labores, destacan:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Axioma de Myers:} Las pruebas sirven para evidenciar defectos existentes, no para certificar su ausencia total~\cite{myers2011,pressman2010}.
+\item \textbf{Imposibilidad de la prueba exhaustiva:} Dado el volumen de estados lógicos y trayectorias de cualquier desarrollo moderno, resulta inviable evaluar todas las combinaciones posibles~\cite[cap.~18, p.~414]{pressman2010}, haciendo indispensable el uso de particiones y técnicas de muestreo~\cite[cap.~4, p.~111]{sommerville2011}.
+\item \textbf{Sensibilidad a la ambigüedad:} Partir de requerimientos confusos o contradictorios puede derivar en componentes técnicamente bien programados, pero completamente inútiles para la dinámica del usuario~\cite[cap.~4, p.~86]{sommerville2011}.
+\end{itemize}
+
+\subsection{Importancia de V\&V en el ciclo de vida del software}
+Pressman~\cite[cap.~16, pp.~368--370]{pressman2010} califica las tareas de calidad como una «actividad sombrilla» que debe permear todo el desarrollo. Ejecutar V\&V de forma continua permite que la arquitectura madure al mismo ritmo que las necesidades del negocio~\cite[cap.~4, pp.~99--100]{sommerville2011}. De este modo se reducen reprocesos, se previenen vulnerabilidades~\cite[cap.~14, p.~349]{pressman2010} y se asegura un resultado rentable para el equipo técnico y el usuario~\cite[cap.~14, p.~340]{pressman2010}.
+
+\subsection{Ejemplos aplicados a la propuesta del proyecto}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Ejemplo de Verificación:} Correr pruebas unitarias automáticas en el backend para confirmar que las operaciones de stock fraccionado (p.~ej., descontar 14.5~m de cable), los descuentos y el cálculo del IVA (15\%) cumplan con las restricciones lógicas y de base de datos en PostgreSQL antes de registrar la venta~\cite[cap.~17, p.~389]{pressman2010}.
+\item \textbf{Ejemplo de Validación:} Evaluar el sistema directamente en mostrador durante horas de alta demanda, verificando si las sugerencias de la IA en GROQ (por ejemplo, cable AWG \#10 junto a un breaker de 30A para una cocina de inducción) agilizan el cobro a menos de 10 segundos y satisfacen la consulta del cliente~\cite[cap.~17, p.~399; cap.~20, p.~463]{pressman2010}.
+\end{itemize}
+
+\begin{destacado}
+\textbf{Justificación de la diferencia:} La prueba unitaria confirma la precisión matemática y lógica del código frente al diseño técnico (verificación), mientras que la dinámica en mostrador comprueba si el software ayuda al personal a mitigar demoras y resolver dudas técnicas de forma práctica (validación)~\cite[cap.~4, p.~110]{sommerville2011}\cite[cap.~17, p.~384]{pressman2010}.
+\end{destacado}
+
+\section{Identificación y Descripción de la Problemática}
+
+\subsection{Nombre provisional del proyecto}
+\textbf{Plataforma de Ventas con Módulo de Recomendación Basado en Inteligencia Artificial para el Soporte de Ventas en Establecimientos Eléctricos}.
+
+\subsection{Problema identificado}
+Diversos comercios de insumos eléctricos en Quevedo operan con software de facturación obsoleto y lento, lo que frena el cobro en caja e introduce desorden en los inventarios. A esto se suma que la mayoría de los cajeros no cuenta con la formación técnica necesaria para aconsejar a los clientes sobre compatibilidad de materiales.
+
+\subsection{Personas o grupos afectados por la problemática}
+Con base en los perfiles de usuario que detallan Sommerville~\cite[cap.~4, pp.~101--103]{sommerville2011} y Pressman~\cite[cap.~14, pp.~339--341]{pressman2010}, los involucrados se dividen en:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Actores directos:} Cajeros y administradores del negocio, expuestos a software confuso, bloqueos en horas pico y constantes fallos de digitación por la falta de un diseño ergonómico.
+\item \textbf{Actores indirectos:} Compradores, técnicos electricistas y contratistas, quienes deben lidiar con filas lentas o corren el riesgo de comprar repuestos equivocados debido a un mal asesoramiento en caja.
+\end{itemize}
+
+\subsection{Situación actual y principales dificultades}
+El análisis en los locales comerciales de Quevedo evidenció las siguientes dificultades:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Sistemas deficientes en frontend y backend:} Aplicaciones antiguas propensas a congelarse cuando se procesan consultas concurrentes en caja.
+\item \textbf{Dependencia de personal experto:} Si un comprador consulta por calibres o breakers, el cajero suele dejar el puesto para buscar a un instalador con experiencia, deteniendo la fila.
+\item \textbf{Confusión en unidades de medida:} Falta de claridad en pantalla al registrar materiales que se venden tanto por fracción (metros de conductor) como cerrados (rollos o cajas).
+\item \textbf{Carga cognitiva y estrés:} Saturación visual en las ventanas de cobro, propiciando continuas equivocaciones al teclear montos e ítems.
+\end{enumerate}
+
+\subsection{Justificación de la solución propuesta}
+Siguiendo el enfoque de Glass y Pressman~\cite[cap.~14, p.~340]{pressman2010}, un software es de calidad si soluciona problemas reales del negocio de forma ágil. Implementar un plataforma de ventas moderna, construido en una arquitectura desacoplada sobre PostgreSQL e integrado a un módulo de IA con GROQ, descentraliza el conocimiento especializado en el punto de cobro, acelera la atención y minimiza errores humanos durante momentos de alta afluencia~\cite[cap.~4, p.~84]{sommerville2011}.
+
+\section{Definición de los Objetivos del Proyecto}
+
+\subsection{Objetivo general}
+Desarrollar una plataforma web de ventas integrada con un módulo de recomendación inteligente, mediante la implementación de una arquitectura desacoplada sobre PostgreSQL y el consumo de la API de inferencia GROQ AI, para optimizar la gestión transaccional comercial, acelerar el tiempo de atención al cliente y brindar soporte técnico en la selección de materiales eléctricos en locales comerciales de la ciudad de Quevedo.
+
+\subsection{Objetivos específicos}
+En concordancia con los criterios de Gilb citados por Pressman~\cite[cap.~17, p.~388]{pressman2010} sobre formular metas medibles, los objetivos específicos estructurados funcionalmente son:
+\begin{itemize}[leftmargin=1.8em,itemsep=4pt]
+\item \textbf{Diseñar e implementar} el modelo de datos relacional y la lógica de inventario fraccionado y empaquetado, a través del motor PostgreSQL aplicando restricciones de integridad referencial y transacciones atómicas, para garantizar la consistencia del stock en tiempo real y evitar errores de redondeo o descuadres contables.
+\item \textbf{Construir} una interfaz web interactiva, intuitiva y responsiva para la gestión integral de ventas y proformas, utilizando el framework React / Next.js con atajos ergonómicos de teclado y flujos de trabajo optimizados, para minimizar los errores de digitación del operador, reducir el estrés en horas pico y agilizar el despacho de pedidos.
+\item \textbf{Integrar} un módulo de asistencia técnica basada en Inteligencia Artificial, mediante la conexión con la API de GROQ conectada al catálogo de insumos eléctricos del sistema, para proporcionar al personal de atención recomendaciones contextuales e instantáneas sobre la compatibilidad de calibres, breakers y accesorios durante el proceso de venta.
+\item \textbf{Evaluar} el comportamiento funcional, la usabilidad de la interfaz y la precisión técnica del asistente de IA, ejecutando pruebas unitarias de software y pruebas de validación con usuarios finales y electricistas en entornos reales de trabajo, para verificar el cumplimiento de las especificaciones del sistema y validar que la plataforma satisfaga las necesidades reales del negocio.
+\end{itemize}
+
+\section{Descripción de la Solución y Funcionalidades Preliminares}
+La propuesta consiste en una plataforma web de ventas concebida para operaciones comerciales integrales. El operador podrá ingresar productos mediante lector de barras o búsqueda rápida, formular proformas y cotizaciones, registrar ventas directas, definir la presentación requerida (metros, unidades sueltas o cajas) y consultar un panel de asistencia interactivo con GROQ AI para resolver dudas técnicas sin interrumpir la transacción comercial.
+
+Considerando los lineamientos de arquitectura web expuestos por Sommerville~\cite[cap.~4, pp.~84--86]{sommerville2011} y Pressman~\cite[cap.~20, pp.~454--456]{pressman2010}, se contemplan las siguientes funciones:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Módulo de Gestión de Ventas y Cotizaciones:} Permite formular proformas, buscar artículos, registrar ventas en mostrador, aplicar descuentos autorizados y calcular impuestos emitiendo comprobantes de control con atajos de teclado.
+\item \textbf{Control de Inventario Fraccionado y Empaquetado:} Monitorea el stock en tiempo real diferenciando conductores vendidos por metro de insumos empaquetados, con transacciones atómicas de actualización.
+\item \textbf{Asistente Técnico de Recomendaciones por IA (GROQ):} Sugiere calibres y disyuntores compatibles en base al consumo (amperios o vatios) o requerimiento técnico que reporte el cliente al vendedor.
+\item \textbf{Búsqueda Predictiva y Catálogo de Equivalencias:} Rastrea insumos por nombres técnicos, términos coloquiales del sector eléctrico o marcas equivalentes ante quiebres de inventario.
+\item \textbf{Gestión de Turnos y Arqueo de Caja:} Registra aperturas, ingresos de efectivo, pagos digitales, retiros de dinero y cuadres ciegos al cierre de jornada.
+\item \textbf{Administración de Seguridad y Perfiles de Usuario:} Delimita privilegios del sistema (administrador, bodega, vendedor/cajero) para salvaguardar ajustes de precio y stock.
+\end{enumerate}
+
+\section{Alcance, Limitaciones y Tecnologías Propuestas}
+
+\subsection{Alcance preliminar del proyecto}
+Comprende la creación del plataforma web de ventas, el catálogo de productos, el manejo de stock para mostrador y el conector con la API de GROQ, ejecutando una prueba piloto en un negocio del cantón Quevedo.
+
+\subsection{Funcionalidades o procesos no incluidos (fuera de alcance)}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item Emisión de comprobantes autorizados en línea con firma electrónica para el SRI; se limitará a notas de venta internas y tickets físicos de control.
+\item Tienda virtual de comercio electrónico (e-commerce B2C) con pasarela de pago o envíos a domicilio.
+\item Sincronización por hardware con datáfonos bancarios o básculas digitales.
+\end{itemize}
+
+\subsection{Limitaciones del proyecto}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Limitación temporal:} El desarrollo y las pruebas deben ceñirse estrictamente al calendario del ciclo académico en curso.
+\item \textbf{Conectividad de red:} El módulo de asistencia técnica requiere acceso ininterrumpido a Internet para consumir la API de GROQ.
+\item \textbf{Cuotas de servicio del LLM:} Dependencia de los topes de peticiones por minuto propios del plan estándar/educativo del servicio de inferencia.
+\end{itemize}
+
+\subsection{Tecnologías propuestas y justificación técnica}
+Basado en el enfoque de capas para aplicaciones web planteado por Sommerville~\cite[cap.~4, pp.~87--88]{sommerville2011} y Pressman~\cite[cap.~20, pp.~458--460]{pressman2010}:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Frontend (React / Next.js):} Se elige por su capacidad para generar interfaces reactivas tipo SPA, evitando recargas molestas de página entre transacciones.
+\item \textbf{Backend (Node.js con Express o Python con FastAPI):} Escogido por su comportamiento asíncrono y concurrente, adecuado para tramitar cobros y consultas a la IA con mínima latencia.
+\item \textbf{Base de Datos (PostgreSQL):} Garantiza consistencia ACID y precisión en tipos numéricos decimales, evitando desajustes de redondeo contable o descuadres en stock~\cite[cap.~20, p.~459]{pressman2010}.
+\item \textbf{Motor de Inferencia (GROQ Cloud API):} Emplea hardware LPU que acelera la generación de tokens en comparación con servidores convencionales, factor clave para evitar retrasos en el mostrador.
+\end{itemize}
+
+\section{Aplicación Inicial de Procesos de V\&V al Proyecto}
+
+\subsection{Aspectos de la aplicación que necesitarán ser verificados}
+Las tareas de verificación comprobarán que los módulos respeten estrictamente la lógica técnica y de diseño~\cite[cap.~4, p.~110]{sommerville2011}\cite[cap.~17, p.~389]{pressman2010}:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Precisión contable y de stock:} Ejecución de pruebas unitarias sobre los métodos de adición de líneas de ticket, cálculo de IVA, descuentos por cliente y decremento de decimales de cable en base de datos~\cite[cap.~17, pp.~389--391]{pressman2010}.
+\item \textbf{Integridad de datos en PostgreSQL:} Verificación de restricciones de clave foránea, triggers de inventario no negativo y consistencia ACID ante intentos de venta simultánea del último ítem disponible~\cite[cap.~20, pp.~458--460]{pressman2010}.
+\item \textbf{Validación de esquemas API:} Verificación estricta de las estructuras JSON intercambiadas entre frontend, backend y los endpoints de GROQ mediante validadores de contratos.
+\end{itemize}
+
+\subsection{Necesidades de los usuarios que deberán ser validadas}
+Las pruebas de validación confirmarán la utilidad práctica del sistema para el personal y los clientes~\cite[cap.~4, p.~110]{sommerville2011}\cite[cap.~17, p.~399]{pressman2010}:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Reducción del tiempo de atención:} Evaluar si el tiempo total requerido por un cajero para facturar un pedido típico en horas de alta demanda disminuye sensiblemente en comparación con el sistema legado~\cite[cap.~20, p.~471]{pressman2010}.
+\item \textbf{Usabilidad y mitigación de errores:} Contrastar mediante pruebas de usabilidad guiadas que el nuevo diseño de pantallas reduzca las equivocaciones de digitación y la fatiga mental del operador~\cite[cap.~20, pp.~463--464]{pressman2010}.
+\item \textbf{Pertinencia técnica de las recomendaciones:} Validar con profesionales electricistas de la zona que los calibres AWG y capacidades de interruptores sugeridos por la IA sean técnicamente correctos y seguros.
+\end{itemize}
+
+\subsection{Dificultades y limitaciones de V\&V en el sistema}
+La mayor complicación para verificar esta propuesta proviene de la \textbf{naturaleza no determinista de los modelos de lenguaje (LLM)}~\cite[cap.~4, p.~111]{sommerville2011}. Siguiendo a Pressman y Bach~\cite[cap.~18, p.~412; cap.~19, p.~444]{pressman2010}, la verificabilidad depende de poder anticipar y medir los resultados. A diferencia del cómputo contable tradicional donde un cálculo siempre produce un valor idéntico, la API de GROQ altera su redacción y estructura léxica ante consultas similares. Esto impide utilizar aserciones exactas en pruebas automáticas, obligando a plantear pruebas por escenarios~\cite[cap.~19, p.~445]{pressman2010} con filtros semánticos y márgenes de tolerancia para validar que las especificaciones eléctricas permanezcan dentro de rangos seguros.
+
+\section{Conclusiones}
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+\item La metodología de Verificación y Validación descrita por Sommerville~\cite{sommerville2011} y Pressman~\cite{pressman2010} da pautas claras para el sistema, permitiendo revisar la exactitud del módulo de ventas en código mientras se prueba la utilidad real del asistente de IA en el negocio.
+\item La situación observada en los locales de Quevedo exige atender tanto los cuellos de botella al cobrar como las dudas técnicas del personal; la integración de PostgreSQL con la API de GROQ ofrece una vía viable para resolver ambos puntos dentro de los plazos académicos.
+\item Diferenciar oportunamente los aspectos a verificar de aquellos a validar evita el sobrecosto asociado a la propagación de fallas~\cite{pressman2010}, sentando bases firmes para las materias de Requerimientos, Bases de Datos y Calidad de Software.
+\end{enumerate}
+
+% Referencias con numeración y citas IEEE automáticas: \cite{clave} -> [n].
+% Añada cada fuente con \bibitem{clave}; use \cite{clave} en el texto.
+\clearpage
+\renewcommand{\refname}{Referencias bibliográficas}
+\addcontentsline{toc}{section}{Referencias bibliográficas}
+\begin{thebibliography}{99}
+\bibitem{sommerville2011}
+I.~Sommerville, \textit{Ingeniería del software}, 9.ª~ed. México D.~F., México: Pearson Educación, 2011, cap.~4: «Ingeniería de requerimientos», pp.~82--116, ISBN: 978-607-32-0603-7.
+
+\bibitem{pressman2010}
+R.~S.~Pressman, \textit{Ingeniería del software: un enfoque práctico}, 7.ª~ed. México D.~F., México: McGraw-Hill Interamericana, 2010, parte~3: «Administración de la calidad», pp.~337--500, ISBN: 978-607-15-0314-5.
+
+\bibitem{myers2011}
+G.~J.~Myers, C.~Sandler y T.~Badgett, \textit{The Art of Software Testing}, 3.ª~ed. Hoboken, NJ, EE.~UU.: John Wiley \& Sons, 2011, doi: \href{https://doi.org/10.1002/9781119202486}{10.1002/9781119202486}.
+
+\bibitem{ieee829}
+IEEE, \textit{IEEE Standard for Software and System Test Documentation}, IEEE Std 829-2008, 2008, doi: \href{https://doi.org/10.1109/IEEESTD.2008.4578383}{10.1109/IEEESTD.2008.4578383}.
+\end{thebibliography}
+
+\end{document}
