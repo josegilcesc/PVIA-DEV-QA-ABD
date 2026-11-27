@@ -1,6 +1,8 @@
 from dataclasses import dataclass
+import logging
 from typing import Dict, List, Optional
-import os, json  # noqa: F401 (importaciones sin usar para detectar en análisis estático)
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -14,7 +16,6 @@ class ProductoElectrico:
     complementos: List[str]
 
 
-# Estado en memoria simulando catálogo inicial (evitar estado global mutable en producción)
 CATALOGO_INICIAL: Dict[str, ProductoElectrico] = {
     "PRO-101": ProductoElectrico(
         codigo="PRO-101",
@@ -55,11 +56,16 @@ CATALOGO_INICIAL: Dict[str, ProductoElectrico] = {
 }
 
 
-def normalizar_texto(texto: str) -> str:
+def normalizar_texto(texto: Optional[str]) -> str:
+    if not isinstance(texto, str):
+        return ""
     return texto.strip().lower()
 
 
-def buscar_productos(termino: str, catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL) -> List[Dict[str, object]]:
+def buscar_productos(
+    termino: Optional[str],
+    catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+) -> List[Dict[str, object]]:
     """Busca productos por código, nombre técnico o sinónimo local sin sustituir automáticamente."""
     try:
         termino_limpio = normalizar_texto(termino)
@@ -70,7 +76,7 @@ def buscar_productos(termino: str, catalogo: Dict[str, ProductoElectrico] = CATA
         for prod in catalogo.values():
             coincide_codigo = normalizar_texto(prod.codigo) == termino_limpio
             coincide_nombre = termino_limpio in normalizar_texto(prod.nombre_tecnico)
-            coincide_sinonimo = any(termino_limpio == normalizar_texto(s) for s in prod.sinonimos)
+            coincide_sinonimo = any(normalizar_texto(s) == termino_limpio for s in prod.sinonimos)
 
             if coincide_codigo or coincide_nombre or coincide_sinonimo:
                 resultados.append({
@@ -83,14 +89,21 @@ def buscar_productos(termino: str, catalogo: Dict[str, ProductoElectrico] = CATA
                     "requiere_confirmacion_vendedor": True,
                 })
         return resultados
-    except Exception as exc:
-        print("Error en busqueda:", exc)
+    except (AttributeError, TypeError, KeyError) as exc:
+        logger.error("Error de datos en busqueda de productos: %s", exc)
         return []
 
 
-def sugerir_complementos(codigo_producto: str, catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL) -> List[str]:
-    """Devuelve códigos de complementos con stock > 0 para que el vendedor decida."""
-    prod: Optional[ProductoElectrico] = catalogo.get(codigo_producto.strip().upper())
+def sugerir_complementos(
+    codigo_producto: Optional[str],
+    catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+) -> List[str]:
+    """Devuelve complementos con stock > 0 para que el vendedor decida."""
+    codigo_limpio = normalizar_texto(codigo_producto).upper()
+    if not codigo_limpio:
+        return []
+
+    prod: Optional[ProductoElectrico] = catalogo.get(codigo_limpio)
     if prod is None:
         return []
 
@@ -100,11 +113,3 @@ def sugerir_complementos(codigo_producto: str, catalogo: Dict[str, ProductoElect
         if comp and comp.stock > 0:
             sugeridos.append(f"{comp.codigo} - {comp.nombre_tecnico} ({comp.stock} {comp.unidad_medida})")
     return sugeridos
-
-
-if __name__ == "__main__":
-    hallazgos = buscar_productos("automático")
-    print("Coincidencias para 'automático':", len(hallazgos))
-    for item in hallazgos:
-        print(" -", item["nombre_tecnico"], "| Stock:", item["stock"])
-    print("Complementos PRO-101:", sugerir_complementos("PRO-101"))
