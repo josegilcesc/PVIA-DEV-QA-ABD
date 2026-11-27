@@ -1,0 +1,303 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> pos_electrico.py:1:1
+  |
+1 | / from dataclasses import dataclass
+2 | | import logging
+3 | | from typing import Dict, List, Optional
+  | |_______________________________________^
+4 |
+5 |   logger = logging.getLogger(__name__)
+  |
+help: Organize imports
+  |
+1 + import logging
+2 | from dataclasses import dataclass
+  - import logging
+3 | from typing import Dict, List, Optional
+  |
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> pos_electrico.py:3:1
+  |
+1 | from dataclasses import dataclass
+2 | import logging
+3 | from typing import Dict, List, Optional
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | logger = logging.getLogger(__name__)
+  |
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> pos_electrico.py:3:1
+  |
+1 | from dataclasses import dataclass
+2 | import logging
+3 | from typing import Dict, List, Optional
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | logger = logging.getLogger(__name__)
+  |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> pos_electrico.py:12:16
+   |
+10 |     codigo: str
+11 |     nombre_tecnico: str
+12 |     sinonimos: List[str]
+   |                ^^^^
+13 |     unidad_medida: str
+14 |     stock: float
+   |
+help: Replace with `list`
+   |
+11 |     nombre_tecnico: str
+   -     sinonimos: List[str]
+12 +     sinonimos: list[str]
+13 |     unidad_medida: str
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> pos_electrico.py:16:19
+   |
+14 |     stock: float
+15 |     precio_base: float
+16 |     complementos: List[str]
+   |                   ^^^^
+help: Replace with `list`
+   |
+15 |     precio_base: float
+   -     complementos: List[str]
+16 +     complementos: list[str]
+17 |
+   |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> pos_electrico.py:19:19
+   |
+19 | CATALOGO_INICIAL: Dict[str, ProductoElectrico] = {
+   |                   ^^^^
+20 |     "PRO-101": ProductoElectrico(
+21 |         codigo="PRO-101",
+   |
+help: Replace with `dict`
+   |
+18 |
+   - CATALOGO_INICIAL: Dict[str, ProductoElectrico] = {
+19 + CATALOGO_INICIAL: dict[str, ProductoElectrico] = {
+20 |     "PRO-101": ProductoElectrico(
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> pos_electrico.py:59:29
+   |
+59 | def normalizar_texto(texto: Optional[str]) -> str:
+   |                             ^^^^^^^^^^^^^
+60 |     if not isinstance(texto, str):
+61 |         return ""
+   |
+help: Convert to `X | None`
+   |
+58 |
+   - def normalizar_texto(texto: Optional[str]) -> str:
+59 + def normalizar_texto(texto: str | None) -> str:
+60 |     if not isinstance(texto, str):
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> pos_electrico.py:66:14
+   |
+65 | def buscar_productos(
+66 |     termino: Optional[str],
+   |              ^^^^^^^^^^^^^
+67 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+68 | ) -> List[Dict[str, object]]:
+   |
+help: Convert to `X | None`
+   |
+65 | def buscar_productos(
+   -     termino: Optional[str],
+66 +     termino: str | None,
+67 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+   |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> pos_electrico.py:67:15
+   |
+65 | def buscar_productos(
+66 |     termino: Optional[str],
+67 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+   |               ^^^^
+68 | ) -> List[Dict[str, object]]:
+69 |     """Busca productos por código, nombre técnico o sinónimo local sin sustituir automáticamente."""
+   |
+help: Replace with `dict`
+   |
+66 |     termino: Optional[str],
+   -     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+67 +     catalogo: dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+68 | ) -> List[Dict[str, object]]:
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> pos_electrico.py:68:6
+   |
+66 |     termino: Optional[str],
+67 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+68 | ) -> List[Dict[str, object]]:
+   |      ^^^^
+69 |     """Busca productos por código, nombre técnico o sinónimo local sin sustituir automáticamente."""
+70 |     try:
+   |
+help: Replace with `list`
+   |
+67 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+   - ) -> List[Dict[str, object]]:
+68 + ) -> list[Dict[str, object]]:
+69 |     """Busca productos por código, nombre técnico o sinónimo local sin sustituir automáticamente."""
+   |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> pos_electrico.py:68:11
+   |
+66 |     termino: Optional[str],
+67 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+68 | ) -> List[Dict[str, object]]:
+   |           ^^^^
+69 |     """Busca productos por código, nombre técnico o sinónimo local sin sustituir automáticamente."""
+70 |     try:
+   |
+help: Replace with `dict`
+   |
+67 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+   - ) -> List[Dict[str, object]]:
+68 + ) -> List[dict[str, object]]:
+69 |     """Busca productos por código, nombre técnico o sinónimo local sin sustituir automáticamente."""
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> pos_electrico.py:75:21
+   |
+73 |             return []
+74 |
+75 |         resultados: List[Dict[str, object]] = []
+   |                     ^^^^
+76 |         for prod in catalogo.values():
+77 |             coincide_codigo = normalizar_texto(prod.codigo) == termino_limpio
+   |
+help: Replace with `list`
+   |
+74 |
+   -         resultados: List[Dict[str, object]] = []
+75 +         resultados: list[Dict[str, object]] = []
+76 |         for prod in catalogo.values():
+   |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> pos_electrico.py:75:26
+   |
+73 |             return []
+74 |
+75 |         resultados: List[Dict[str, object]] = []
+   |                          ^^^^
+76 |         for prod in catalogo.values():
+77 |             coincide_codigo = normalizar_texto(prod.codigo) == termino_limpio
+   |
+help: Replace with `dict`
+   |
+74 |
+   -         resultados: List[Dict[str, object]] = []
+75 +         resultados: List[dict[str, object]] = []
+76 |         for prod in catalogo.values():
+   |
+
+UP045 [*] Use `X | None` for type annotations
+   --> pos_electrico.py:98:22
+    |
+ 97 | def sugerir_complementos(
+ 98 |     codigo_producto: Optional[str],
+    |                      ^^^^^^^^^^^^^
+ 99 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+100 | ) -> List[str]:
+    |
+help: Convert to `X | None`
+   |
+97 | def sugerir_complementos(
+   -     codigo_producto: Optional[str],
+98 +     codigo_producto: str | None,
+99 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+   |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+   --> pos_electrico.py:99:15
+    |
+ 97 | def sugerir_complementos(
+ 98 |     codigo_producto: Optional[str],
+ 99 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+    |               ^^^^
+100 | ) -> List[str]:
+101 |     """Devuelve complementos con stock > 0 para que el vendedor decida."""
+    |
+help: Replace with `dict`
+    |
+98  |     codigo_producto: Optional[str],
+    -     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+99  +     catalogo: dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+100 | ) -> List[str]:
+    |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+   --> pos_electrico.py:100:6
+    |
+ 98 |     codigo_producto: Optional[str],
+ 99 |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+100 | ) -> List[str]:
+    |      ^^^^
+101 |     """Devuelve complementos con stock > 0 para que el vendedor decida."""
+102 |     codigo_limpio = normalizar_texto(codigo_producto).upper()
+    |
+help: Replace with `list`
+    |
+99  |     catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+    - ) -> List[str]:
+100 + ) -> list[str]:
+101 |     """Devuelve complementos con stock > 0 para que el vendedor decida."""
+    |
+
+UP045 [*] Use `X | None` for type annotations
+   --> pos_electrico.py:106:11
+    |
+104 |         return []
+105 |
+106 |     prod: Optional[ProductoElectrico] = catalogo.get(codigo_limpio)
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+107 |     if prod is None:
+108 |         return []
+    |
+help: Convert to `X | None`
+    |
+105 |
+    -     prod: Optional[ProductoElectrico] = catalogo.get(codigo_limpio)
+106 +     prod: ProductoElectrico | None = catalogo.get(codigo_limpio)
+107 |     if prod is None:
+    |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+   --> pos_electrico.py:110:16
+    |
+108 |         return []
+109 |
+110 |     sugeridos: List[str] = []
+    |                ^^^^
+111 |     for cod_comp in prod.complementos:
+112 |         comp = catalogo.get(cod_comp)
+    |
+help: Replace with `list`
+    |
+109 |
+    -     sugeridos: List[str] = []
+110 +     sugeridos: list[str] = []
+111 |     for cod_comp in prod.complementos:
+    |
+
+Found 18 errors.
+[*] 16 fixable with `--fix`.
