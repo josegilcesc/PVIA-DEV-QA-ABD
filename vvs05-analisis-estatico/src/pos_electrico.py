@@ -1,6 +1,5 @@
-from dataclasses import dataclass
 import logging
-from typing import Dict, List, Optional
+from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
 
@@ -9,14 +8,14 @@ logger = logging.getLogger(__name__)
 class ProductoElectrico:
     codigo: str
     nombre_tecnico: str
-    sinonimos: List[str]
+    sinonimos: list[str]
     unidad_medida: str
     stock: float
     precio_base: float
-    complementos: List[str]
+    complementos: list[str]
 
 
-CATALOGO_INICIAL: Dict[str, ProductoElectrico] = {
+CATALOGO_INICIAL: dict[str, ProductoElectrico] = {
     "PRO-101": ProductoElectrico(
         codigo="PRO-101",
         nombre_tecnico="Presostato para bomba de agua 110V/220V",
@@ -56,27 +55,27 @@ CATALOGO_INICIAL: Dict[str, ProductoElectrico] = {
 }
 
 
-def normalizar_texto(texto: Optional[str]) -> str:
+def normalizar_texto(texto: str | None) -> str:
     if not isinstance(texto, str):
         return ""
     return texto.strip().lower()
 
 
 def buscar_productos(
-    termino: Optional[str],
-    catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
-) -> List[Dict[str, object]]:
+    termino: str | None,
+    catalogo: dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+) -> list[dict[str, object]]:
     """Busca productos por código, nombre técnico o sinónimo local sin sustituir automáticamente."""
     try:
         termino_limpio = normalizar_texto(termino)
         if not termino_limpio:
             return []
 
-        resultados: List[Dict[str, object]] = []
+        resultados: list[dict[str, object]] = []
         for prod in catalogo.values():
             coincide_codigo = normalizar_texto(prod.codigo) == termino_limpio
             coincide_nombre = termino_limpio in normalizar_texto(prod.nombre_tecnico)
-            coincide_sinonimo = any(normalizar_texto(s) == termino_limpio for s in prod.sinonimos)
+            coincide_sinonimo = any(termino_limpio == normalizar_texto(s) for s in prod.sinonimos)
 
             if coincide_codigo or coincide_nombre or coincide_sinonimo:
                 resultados.append({
@@ -95,21 +94,29 @@ def buscar_productos(
 
 
 def sugerir_complementos(
-    codigo_producto: Optional[str],
-    catalogo: Dict[str, ProductoElectrico] = CATALOGO_INICIAL,
-) -> List[str]:
+    codigo_producto: str | None,
+    catalogo: dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+) -> list[str]:
     """Devuelve complementos con stock > 0 para que el vendedor decida."""
     codigo_limpio = normalizar_texto(codigo_producto).upper()
     if not codigo_limpio:
         return []
 
-    prod: Optional[ProductoElectrico] = catalogo.get(codigo_limpio)
+    prod: ProductoElectrico | None = catalogo.get(codigo_limpio)
     if prod is None:
         return []
 
-    sugeridos: List[str] = []
+    sugeridos: list[str] = []
     for cod_comp in prod.complementos:
         comp = catalogo.get(cod_comp)
         if comp and comp.stock > 0:
             sugeridos.append(f"{comp.codigo} - {comp.nombre_tecnico} ({comp.stock} {comp.unidad_medida})")
     return sugeridos
+
+
+if __name__ == "__main__":
+    hallazgos = buscar_productos("automático")
+    print("Coincidencias para 'automático':", len(hallazgos))
+    for item in hallazgos:
+        print(" -", item["nombre_tecnico"], "| Stock:", item["stock"])
+    print("Complementos PRO-101:", sugerir_complementos("PRO-101"))

@@ -1,0 +1,19 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> pos_electrico.py:1:1
+  |
+1 | / from dataclasses import dataclass
+2 | | import logging
+  | |______________^
+3 |
+4 |   logger = logging.getLogger(__name__)
+  |
+help: Organize imports
+  |
+1 + import logging
+2 | from dataclasses import dataclass
+  - import logging
+3 |
+  |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
