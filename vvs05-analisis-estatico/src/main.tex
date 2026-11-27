@@ -1,0 +1,430 @@
+% !TeX program = pdflatex
+% Plantilla institucional editable — UTEQ | Verificación y Validación de Software
+% Compatible con Overleaf usando pdfLaTeX (compilador predeterminado).
+\documentclass[12pt,a4paper,oneside]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[a4paper,top=2.25cm,bottom=2.2cm,left=2.4cm,right=2.2cm,headheight=28pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\definecolor{azul}{HTML}{122A46}
+\definecolor{azulmedio}{HTML}{254B71}
+\definecolor{turquesa}{HTML}{008D95}
+\definecolor{dorado}{HTML}{E2B45E}
+\definecolor{tint}{HTML}{F3F7FA}
+\definecolor{gris}{HTML}{566579}
+\definecolor{borde}{HTML}{D8E2EB}
+\definecolor{codigo}{HTML}{F7F9FC}
+\definecolor{verdeorcid}{HTML}{A6CE39}
+
+% =================== DATOS EDITABLES ===================
+\newcommand{\universidad}{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}
+\newcommand{\facultad}{FACULTAD DE CIENCIAS DE LA COMPUTACIÓN}
+\newcommand{\carrera}{CARRERA DE INGENIERÍA DE SOFTWARE}
+\newcommand{\materia}{Verificación y Validación de Software}
+\newcommand{\tema}{Práctica Experimental: Aplicación de Análisis Estático Manual y Automatizado del Código Fuente}
+\newcommand{\estudiante}{Gilces Carranza José Ignacio \\ Moran Pilaguano Frixon Fernando \\ Vera Sanchez Charly Daniel}
+\newcommand{\docente}{Ing. José Steven Cordero Bazurto}
+\newcommand{\orcidestudiante}{0000-0000-0000-0000}
+\newcommand{\curso}{Quinto semestre --- Paralelo B (Grupo 6)}
+\newcommand{\fechaentrega}{27 de noviembre de 2026}
+\newcommand{\lugar}{Quevedo -- Ecuador}
+\newcommand{\anio}{2026}
+\newcommand{\repositoriourl}{https://github.com/josegilcesc/VV-PFC-GRUPO06/tree/main}
+
+\newcommand{\logoinstitucional}{%
+  \IfFileExists{logos/logo-uteq.png}{\includegraphics[height=3.1cm,keepaspectratio]{logos/logo-uteq.png}}{%
+    \begin{tikzpicture}\draw[turquesa,line width=1.5pt] (0,0) circle (1.12);
+    \node[font=\bfseries\Large,text=azul] at (0,0) {UTEQ};\end{tikzpicture}}}
+\newcommand{\orcidperfil}{\href{https://orcid.org/\orcidestudiante}{\tikz[baseline=-0.15em]{\node[circle,fill=verdeorcid,inner sep=1.8pt,text=white,font=\sffamily\bfseries\scriptsize]{iD};}\enspace\textcolor{black}{\orcidestudiante}}}
+
+% Numeraciones con punto final: 1. Introducción / 2.1. Objetivo general
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdftitle={\tema},pdfauthor={Grupo 6 - UTEQ}}
+\addto\captionsspanish{\renewcommand{\contentsname}{Contenido}\renewcommand{\listfigurename}{Índice de figuras}\renewcommand{\listtablename}{Índice de tablas}}
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black}}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{19pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+\titlecontents{section}[0em]{\vspace{4pt}\bfseries\color{black}}{\contentslabel{2.2em}}{}{\titlerule*[0.6pc]{.}\contentspage}
+\captionsetup{font=small,labelfont={bf,color=black},labelsep=period}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textbf{UTEQ}\enspace|\enspace Ingeniería de Software}
+\fancyhead[R]{\small Informe académico}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borde}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\footrulewidth}{0pt}
+
+\newtcolorbox{destacado}[1][]{enhanced,breakable,colback=tint,colframe=borde,boxrule=.6pt,arc=2mm,
+  borderline west={3pt}{0pt}{turquesa},left=13pt,right=11pt,top=9pt,bottom=9pt,#1}
+\newtcolorbox{resultado}[1][]{enhanced,breakable,colback=white,colframe=turquesa!55,boxrule=.75pt,arc=2mm,
+ title={\bfseries Resultado o hallazgo},coltitle=black,colbacktitle=tint,#1}
+
+\lstdefinestyle{estiloUTEQ}{backgroundcolor=\color{codigo},basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{black}\bfseries,commentstyle=\color{black}\itshape,
+  stringstyle=\color{black},numbers=left,numberstyle=\tiny\color{black},
+  numbersep=10pt,stepnumber=1,frame=single,rulecolor=\color{borde},framesep=8pt,
+  breaklines=true,breakatwhitespace=false,showstringspaces=false,tabsize=2,
+  keepspaces=true,columns=fullflexible,captionpos=b,xleftmargin=7pt,xrightmargin=3pt}
+\lstset{style=estiloUTEQ}
+\renewcommand{\lstlistingname}{Código}
+\renewcommand{\lstlistlistingname}{Índice de códigos}
+
+% Tipo de columna con ajuste limpio para evitar desbordes horizontales en tablas
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+
+\newcommand{\imagenplaceholder}[1]{\begin{tikzpicture}
+ \node[draw=borde,fill=tint,rounded corners=3pt,minimum width=.89\linewidth,
+ minimum height=4.8cm,align=center,text=black] {\Large\bfseries Evidencia fotográfica\\[6pt]\normalsize #1\\[7pt]\small Reemplazar con \texttt{\textbackslash includegraphics}};
+ \end{tikzpicture}}
+
+\begin{document}
+
+% ========================= PORTADA =========================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[azul] (current page.north west) rectangle ([yshift=-1.05cm]current page.north east);
+  \fill[turquesa] ([yshift=-1.05cm]current page.north west) rectangle ([yshift=-1.12cm]current page.north east);
+  \fill[azul] ([yshift=1.05cm]current page.south west) rectangle (current page.south east);
+  \fill[dorado] ([xshift=1.8cm,yshift=1.05cm]current page.south west) rectangle
+  ([xshift=5.7cm,yshift=1.12cm]current page.south west);
+\end{tikzpicture}
+\vspace*{0.35cm}
+\begin{center}
+\logoinstitucional\\[0.55cm]
+{\normalsize\bfseries\color{black}\universidad}\\[0.16cm]
+{\small\color{black}\facultad}\\[0.12cm]
+{\small\bfseries\color{black}\carrera}
+\end{center}
+\vspace{1.05cm}
+\begin{center}
+{\small\bfseries\color{black}\MakeUppercase{INFORME ACADÉMICO}}\\[0.45cm]
+{\fontsize{20}{24}\selectfont\bfseries\color{black}\tema}\\[0.6cm]
+{\color{dorado}\rule{3.7cm}{2pt}}\\[0.35cm]
+{\large\color{black}\materia}
+\end{center}
+\vfill
+\begin{tcolorbox}[colback=tint,colframe=borde,arc=2mm,boxrule=.7pt,left=15pt,right=15pt,top=10pt,bottom=10pt]
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}m{3.1cm}>{\raggedright\arraybackslash}m{10.7cm}@{}}
+Integrantes: & \estudiante\\
+Docente: & \docente\\
+Curso: & \curso\\
+Proyecto: & PVIA --- Plataforma de Ventas con Recomendación IA (Quevedo)\\
+Repositorio: & \url{\repositoriourl}\\
+Entrega: & \fechaentrega
+\end{tabular}
+\end{tcolorbox}
+\vspace{0.55cm}
+\begin{center}{\bfseries\color{black}\lugar\quad |\quad\anio}\end{center}
+\vspace{0.35cm}
+\end{titlepage}
+
+% ========================= PRELIMINARES =========================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% ========================= CUERPO DEL INFORME =========================
+\section{Descripción del módulo o código evaluado}
+Para el desarrollo de esta práctica experimental se seleccionó el módulo inicial de búsqueda de productos y sugerencia de complementos del proyecto integrador \textbf{PVIA} (\emph{Plataforma de Ventas con Módulo de Recomendación basado en Inteligencia Artificial para Establecimientos de Suministros Eléctricos en Quevedo}), alojado en el archivo \texttt{pos\_electrico.py} dentro del repositorio del equipo (\url{\repositoriourl}).
+
+\begin{destacado}
+\textbf{Alineación con el alcance del proyecto.} El módulo implementa la búsqueda por código, nombre técnico y sinónimos locales utilizados en mostrador (como \emph{automático} o \emph{taipe}), además de la sugerencia de productos complementarios con existencias disponibles. Siguiendo lo validado con la organización, la decisión final permanece siempre en manos del vendedor sin sustitución automática.
+\end{destacado}
+
+\subsection{Identificación técnica del código fuente}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Lenguaje de programación utilizado:} Python 3, utilizando estructuras tipadas mediante \texttt{dataclasses} y anotaciones de tipo.
+\item \textbf{Propósito del módulo:} Soportar la consulta rápida de materiales eléctricos en mostrador y proponer complementos habituales con stock mayor que cero para reducir errores de venta y visitas de regreso por accesorios olvidados.
+\item \textbf{Principales funciones y estructuras:}
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \texttt{ProductoElectrico}: clase de datos que modela código, nombre técnico, lista de sinónimos locales, unidad de medida, stock, precio base y lista de códigos complementarios.
+  \item \texttt{CATALOGO\_INICIAL}: diccionario en memoria con productos de referencia (\texttt{PRO-101}, \texttt{CON-201}, \texttt{REL-401}, \texttt{CIN-301}).
+  \item \texttt{normalizar\_texto}: estandariza cadenas eliminando espacios extremos y convirtiendo a minúsculas.
+  \item \texttt{buscar\_productos}: localiza productos por código, nombre técnico o sinónimo local, indicando disponibilidad (\texttt{stock > 0}) y exigiendo confirmación del vendedor.
+  \item \texttt{sugerir\_complementos}: filtra los complementos asociados a un producto que disponen de existencias reales.
+  \end{itemize}
+\item \textbf{Características evaluables mediante análisis estático:} Limpieza y orden de importaciones, manejo de excepciones, registro de eventos de error, validación defensiva de parámetros de entrada, encapsulamiento de datos y modernización de anotaciones de tipo~\cite{sommerville2011}.
+\end{itemize}
+
+\section{Resultados de la inspección manual del código}
+Antes de emplear herramientas automatizadas y sin ejecutar el programa, el equipo realizó una revisión estática línea por línea del código fuente. Los criterios evaluados fueron legibilidad, nomenclatura, código innecesario, validaciones ausentes, manejo de errores y buenas prácticas:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+\item \textbf{Importaciones no utilizadas suprimidas manualmente (\texttt{import os, json}):} Se declararon dos módulos de la biblioteca estándar sin uso en el código, acompañados de \texttt{\# noqa: F401}, lo que introduce dependencias innecesarias y oculta alertas reales.
+\item \textbf{Bloque \texttt{except Exception} excesivamente amplio en \texttt{buscar\_productos}:} Captura cualquier excepción genérica y retorna silenciosamente una lista vacía (\texttt{[]}), pudiendo enmascarar errores lógicos o de integridad de datos.
+\item \textbf{Uso de \texttt{print()} para notificar errores operativos:} En lugar de un mecanismo estructurado de bitácora (\texttt{logging}), se imprime el error directamente en salida estándar, dificultando el seguimiento y control de severidad.
+\item \textbf{Ausencia de validación de tipo antes de invocar \texttt{.strip()}:} Tanto \texttt{normalizar\_texto} como \texttt{sugerir\_complementos} asumen que la entrada es siempre de tipo \texttt{str}, lo que provocaría un \texttt{AttributeError} si reciben \texttt{None} desde una capa superior.
+\item \textbf{Acoplamiento de un diccionario global mutable (\texttt{CATALOGO\_INICIAL}):} El catálogo de prueba reside como constante global mutable dentro del módulo de lógica de negocio, dificultando la separación de capas cuando se integre la base de datos.
+\end{enumerate}
+
+\section{Herramienta de análisis estático seleccionada}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Herramienta seleccionada:} \textbf{Ruff} (analizador estático y \emph{linter} de alto rendimiento para Python).
+\item \textbf{Justificación de la elección:} Es compatible de forma nativa con Python, se ejecuta directamente desde la terminal o integrado en Visual Studio Code sin necesidad de ejecutar el programa ni desplegar servidores externos, y reúne reglas de estilo (PEP 8), detección de código muerto (Pyflakes) y actualización de sintaxis moderna (pyupgrade)~\cite{pressman2010}.
+\item \textbf{Configuración aplicada:} Ejecución mediante \texttt{ruff check} sobre el archivo fuente en tres momentos: revisión inicial del código base, segunda verificación tras aplicar las primeras correcciones de robustez, y verificación final tras reorganizar importaciones y modernizar anotaciones de tipo.
+\end{itemize}
+
+\section{Evidencias de configuración y ejecución de la herramienta}
+Durante el proceso de verificación estática se ejecutó \texttt{ruff check} sobre el archivo fuente. En la revisión inicial se registraron \textbf{16 hallazgos}; posteriormente, al incorporar anotaciones desde \texttt{typing} (\texttt{Dict}, \texttt{List}, \texttt{Optional}) durante la primera corrección, la segunda ejecución detectó \textbf{18 hallazgos} (16 corregibles automáticamente con \texttt{--fix}), detallados en el Código~\ref{lst:ruff-salida}.
+
+\begin{lstlisting}[language={},caption={Salida de terminal de Ruff en la segunda verificación (18 hallazgos)},label={lst:ruff-salida}]
+I001 [*] Import block is un-sorted or un-formatted
+UP035 `typing.Dict` is deprecated, use `dict` instead
+UP035 `typing.List` is deprecated, use `list` instead
+UP006 [*] Use `list` instead of `List` for type annotation (6 ocurrencias)
+UP006 [*] Use `dict` instead of `Dict` for type annotation (6 ocurrencias)
+UP045 [*] Use `X | None` for type annotations (3 ocurrencias)
+Found 18 errors.
+[*] 16 fixable with `--fix`.
+\end{lstlisting}
+
+\begin{figure}[H]\centering
+\imagenplaceholder{Captura de terminal en VS Code ejecutando \texttt{ruff check}}
+\caption{Evidencia de ejecución de la herramienta de análisis estático Ruff.}\label{fig:evidencia-ruff}
+\end{figure}
+
+\section{Matriz de hallazgos identificados}
+La Tabla~\ref{tab:matriz-hallazgos} registra y clasifica los hallazgos identificados mediante inspección manual y herramienta automatizada, diferenciando defectos potenciales, advertencias de mantenibilidad e incumplimientos de estilo.
+
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{@{}L{0.9cm} L{2.6cm} L{3.1cm} L{2.1cm} L{1.7cm} L{1.3cm} L{3.1cm}@{}}
+\caption{Matriz consolidada de hallazgos del análisis estático.}\label{tab:matriz-hallazgos}\\
+\toprule
+\textbf{ID} & \textbf{Ubicación} & \textbf{Descripción} & \textbf{Tipo} & \textbf{Origen} & \textbf{Sev.} & \textbf{Impacto y recomendación}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Ubicación} & \textbf{Descripción} & \textbf{Tipo} & \textbf{Origen} & \textbf{Sev.} & \textbf{Impacto y recomendación}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\textbf{H-01} & \texttt{pos\_electrico.py} \newline Encabezado (imports) & Importaciones \texttt{os} y \texttt{json} sin usar, ocultas con \texttt{\# noqa: F401}. & Incumplimiento de estilo & Manual y Ruff & Baja & Genera ruido en dependencias. \textbf{Rec.:} Eliminar importaciones sin uso.\\
+\midrule
+\textbf{H-02} & \texttt{pos\_electrico.py} \newline \texttt{buscar\_productos} & Captura genérica \texttt{except Exception} retornando \texttt{[]} en silencio. & Defecto potencial & Inspección manual & Alta & Enmascara fallos reales de datos. \textbf{Rec.:} Acotar excepciones y registrar traza.\\
+\midrule
+\textbf{H-03} & \texttt{pos\_electrico.py} \newline \texttt{buscar\_productos} & Uso de \texttt{print()} para reportar errores operativos en consola. & Advertencia de mantenibilidad & Inspección manual & Media & Impide gestión estructurada de logs. \textbf{Rec.:} Reemplazar por \texttt{logging}.\\
+\midrule
+\textbf{H-04} & \texttt{pos\_electrico.py} \newline \texttt{normalizar\_texto} \newline \texttt{sugerir\_complementos} & Falta de validación del tipo de entrada antes de invocar \texttt{.strip()}. & Defecto potencial & Inspección manual & Media & Lanza \texttt{AttributeError} si recibe \texttt{None}. \textbf{Rec.:} Validar con \texttt{isinstance(..., str)}.\\
+\midrule
+\textbf{H-05} & \texttt{pos\_electrico.py} \newline \texttt{CATALOGO\_INICIAL} & Diccionario global mutable usado como valor por defecto. & Advertencia de mantenibilidad & Inspección manual & Baja & Acopla datos de prueba a la lógica. \textbf{Rec.:} Inyectar catálogo o separar capa de datos.\\
+\midrule
+\textbf{H-06} & \texttt{pos\_electrico.py} \newline Líneas 1--3 (2.ª pasada) & Bloque de importaciones desordenado (\texttt{I001}) e importación de \texttt{Dict}/\texttt{List} obsoletos (\texttt{UP035}). & Incumplimiento de estilo & Ruff & Baja & Afecta consistencia PEP 8. \textbf{Rec.:} Ordenar importaciones y retirar \texttt{typing}.\\
+\midrule
+\textbf{H-07} & \texttt{pos\_electrico.py} \newline Firmas y variables (2.ª pasada) & Uso de \texttt{List[...]}, \texttt{Dict[...]} (\texttt{UP006}) y \texttt{Optional[...]} (\texttt{UP045}). & Advertencia de mantenibilidad & Ruff & Baja & Sintaxis anterior a Python 3.10. \textbf{Rec.:} Migrar a \texttt{list}, \texttt{dict} y \texttt{X | None}.\\
+\end{longtable}
+\endgroup
+
+\section{Comparación entre análisis manual y automatizado}
+\begin{itemize}[leftmargin=1.8em,itemsep=4pt]
+\item \textbf{Problemas identificados mediante ambos métodos:} La presencia de importaciones sin utilizar (\texttt{os} y \texttt{json}, hallazgo \texttt{H-01}) fue advertida en la lectura manual y confirmada por Ruff al evaluar las reglas de código muerto sin supresiones.
+\item \textbf{Hallazgos detectados únicamente por la herramienta automatizada:} El ordenamiento estricto de importaciones (\texttt{I001}) y las 17 alertas de modernización de anotaciones de tipo (\texttt{UP006}, \texttt{UP035} y \texttt{UP045}, agrupadas en \texttt{H-06} y \texttt{H-07}) que aparecieron en la segunda verificación.
+\item \textbf{Problemas identificados únicamente mediante la inspección manual:} Defectos de diseño y robustez semántica como el uso de \texttt{except Exception} genérico (\texttt{H-02}), el reporte de errores mediante \texttt{print()} (\texttt{H-03}), la falta de validación ante entradas nulas (\texttt{H-04}) y el acoplamiento de datos globales (\texttt{H-05}).
+\item \textbf{Advertencias que requieren revisión adicional antes de considerarse defectos:} Las alertas de modernización de tipos (\texttt{UP006}, \texttt{UP035}, \texttt{UP045}) y formato de importaciones (\texttt{I001}) no representan errores funcionales por sí mismas; requieren verificar la versión mínima de Python del entorno de despliegue antes de aplicarse.
+\item \textbf{Por qué el análisis estático no garantiza por sí solo el correcto funcionamiento del software:} Porque examina el código fuente sin ejecutarlo~\cite{sommerville2011,pressman2010}. No comprueba errores en tiempo de ejecución, consultas reales contra la base de datos PostgreSQL, tiempos de respuesta en horas pico ni usabilidad en mostrador.
+\end{itemize}
+
+\section{Evidencias de las correcciones y del nuevo análisis}
+Se seleccionaron y resolvieron los hallazgos relevantes mediante dos iteraciones registradas en el historial de commits del repositorio (\url{\repositoriourl}):
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+\item \textbf{Eliminación de importaciones sin uso y reorganización (\texttt{H-01}, \texttt{H-06}):}
+  \begin{itemize}[leftmargin=1.5em]
+  \item \emph{Causa probable:} Se mantuvieron importaciones de prueba (\texttt{os}, \texttt{json}) y posteriormente símbolos de \texttt{typing} sin ordenar.
+  \item \emph{Solución aplicada y estado:} Se retiraron las dependencias innecesarias y se ordenaron las importaciones estándar (\texttt{dataclasses} y \texttt{logging}). \textbf{Hallazgo resuelto.}
+  \end{itemize}
+\item \textbf{Reemplazo de \texttt{print()} por \texttt{logging} y captura acotada de excepciones (\texttt{H-02}, \texttt{H-03}):}
+  \begin{itemize}[leftmargin=1.5em]
+  \item \emph{Causa probable:} Implementación inicial rápida orientada a consola con \texttt{except Exception}.
+  \item \emph{Solución aplicada y estado:} Se configuró \texttt{logger = logging.getLogger(\_\_name\_\_)} y se acotó la captura a \texttt{(AttributeError, TypeError, KeyError)} registrando el fallo con \texttt{logger.error(...)}. \textbf{Hallazgo resuelto.}
+  \end{itemize}
+\item \textbf{Validación defensiva de entradas y modernización de tipos (\texttt{H-04}, \texttt{H-07}):}
+  \begin{itemize}[leftmargin=1.5em]
+  \item \emph{Causa probable:} Asunción implícita de cadenas válidas y uso de anotaciones legadas de \texttt{typing}.
+  \item \emph{Solución aplicada y estado:} Se incorporó \texttt{isinstance(texto, str)} en \texttt{normalizar\_texto} y se actualizaron las firmas a \texttt{str | None}, \texttt{list[...]} y \texttt{dict[...]}. \textbf{Hallazgo resuelto.}
+  \end{itemize}
+\end{enumerate}
+
+\begin{lstlisting}[language=Python,caption={Código refactorizado final de \texttt{pos\_electrico.py}},label={lst:codigo-final}]
+from dataclasses import dataclass
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class ProductoElectrico:
+    codigo: str
+    nombre_tecnico: str
+    sinonimos: list[str]
+    unidad_medida: str
+    stock: float
+    precio_base: float
+    complementos: list[str]
+
+
+CATALOGO_INICIAL: dict[str, ProductoElectrico] = {
+    "PRO-101": ProductoElectrico(
+        codigo="PRO-101",
+        nombre_tecnico="Presostato para bomba de agua 110V/220V",
+        sinonimos=["automatico", "automático", "control presion"],
+        unidad_medida="unidad",
+        stock=12.0,
+        precio_base=18.50,
+        complementos=["CON-201", "CIN-301"],
+    ),
+    "CON-201": ProductoElectrico(
+        codigo="CON-201",
+        nombre_tecnico="Contactor magnetico 25A bobina 220V",
+        sinonimos=["automatico", "automático", "contactor"],
+        unidad_medida="unidad",
+        stock=7.0,
+        precio_base=24.00,
+        complementos=["REL-401"],
+    ),
+    "REL-401": ProductoElectrico(
+        codigo="REL-401",
+        nombre_tecnico="Rele termico de sobrecarga 16A-25A",
+        sinonimos=["automatico", "automático", "rele"],
+        unidad_medida="unidad",
+        stock=0.0,
+        precio_base=21.75,
+        complementos=[],
+    ),
+    "CIN-301": ProductoElectrico(
+        codigo="CIN-301",
+        nombre_tecnico="Cinta aislante electrica 3/4 pulgada",
+        sinonimos=["taipe", "cinta"],
+        unidad_medida="rollo",
+        stock=35.0,
+        precio_base=1.50,
+        complementos=[],
+    ),
+}
+
+
+def normalizar_texto(texto: str | None) -> str:
+    if not isinstance(texto, str):
+        return ""
+    return texto.strip().lower()
+
+
+def buscar_productos(
+    termino: str | None,
+    catalogo: dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+) -> list[dict[str, object]]:
+    """Busca productos por codigo, nombre tecnico o sinonimo local sin sustituir automaticamente."""
+    try:
+        termino_limpio = normalizar_texto(termino)
+        if not termino_limpio:
+            return []
+
+        resultados: list[dict[str, object]] = []
+        for prod in catalogo.values():
+            coincide_codigo = normalizar_texto(prod.codigo) == termino_limpio
+            coincide_nombre = termino_limpio in normalizar_texto(prod.nombre_tecnico)
+            coincide_sinonimo = any(
+                termino_limpio == normalizar_texto(s) for s in prod.sinonimos
+            )
+
+            if coincide_codigo or coincide_nombre or coincide_sinonimo:
+                resultados.append({
+                    "codigo": prod.codigo,
+                    "nombre_tecnico": prod.nombre_tecnico,
+                    "unidad_medida": prod.unidad_medida,
+                    "stock": prod.stock,
+                    "disponible": prod.stock > 0,
+                    "precio_base": prod.precio_base,
+                    "requiere_confirmacion_vendedor": True,
+                })
+        return resultados
+    except (AttributeError, TypeError, KeyError) as exc:
+        logger.error("Error de datos en busqueda de productos: %s", exc)
+        return []
+
+
+def sugerir_complementos(
+    codigo_producto: str | None,
+    catalogo: dict[str, ProductoElectrico] = CATALOGO_INICIAL,
+) -> list[str]:
+    """Devuelve complementos con stock > 0 para que el vendedor decida."""
+    codigo_limpio = normalizar_texto(codigo_producto).upper()
+    if not codigo_limpio:
+        return []
+
+    prod: ProductoElectrico | None = catalogo.get(codigo_limpio)
+    if prod is None:
+        return []
+
+    sugeridos: list[str] = []
+    for cod_comp in prod.complementos:
+        comp = catalogo.get(cod_comp)
+        if comp and comp.stock > 0:
+            sugeridos.append(
+                f"{comp.codigo} - {comp.nombre_tecnico} ({comp.stock} {comp.unidad_medida})"
+            )
+    return sugeridos
+\end{lstlisting}
+
+\begin{resultado}
+Tras aplicar las correcciones y ejecutar nuevamente \texttt{ruff check}, la herramienta confirmó la resolución de las alertas de estilo, orden de importaciones y anotaciones de tipo (\texttt{All checks passed!}), manteniendo la coherencia con los requisitos del módulo.
+\end{resultado}
+
+\section{Conclusiones técnicas}
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+\item La combinación de inspección manual y análisis estático automatizado con Ruff permitió detectar tanto defectos potenciales de manejo de excepciones y validación de entradas como incumplimientos de estilo y modernización de sintaxis sin necesidad de ejecutar el software.
+\item La interpretación técnica de los hallazgos demostró que un aumento en el número de alertas entre pasadas (de 16 a 18) no implica necesariamente un empeoramiento funcional, sino la activación de reglas de estilo y tipado sobre nuevo código introducido.
+\item Aunque el análisis estático mejora sustancialmente la mantenibilidad y legibilidad del código fuente, debe complementarse en las siguientes semanas con pruebas unitarias, de integración y de aceptación con usuarios reales del establecimiento.
+\end{enumerate}
+
+\clearpage
+\renewcommand{\refname}{Referencias bibliográficas}
+\addcontentsline{toc}{section}{Referencias bibliográficas}
+\begin{thebibliography}{99}
+\bibitem{sommerville2011}
+I. Sommerville, \textit{Ingeniería de software}, 9.ª ed. México: Pearson Educación, 2011.
+
+\bibitem{pressman2010}
+R. S. Pressman, \textit{Ingeniería del software: un enfoque práctico}, 7.ª ed. México: McGraw-Hill, 2010.
+\end{thebibliography}
+
+\appendix
+\section{Anexos}
+\begin{itemize}[leftmargin=1.8em]
+\item \textbf{Enlace al repositorio de código y trazabilidad de commits:} \url{\repositoriourl}
+\item \textbf{Nota de evidencias:} Las versiones inicial, intermedia y refactorizada del código fuente se encuentran registradas en el historial de commits del repositorio indicado.
+\end{itemize}
+
+\end{document}
