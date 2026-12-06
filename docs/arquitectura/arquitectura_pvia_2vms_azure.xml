@@ -1,0 +1,146 @@
+<mxfile host="Electron" agent="draw.io">
+  <diagram name="Arquitectura PVIA - 2 VMs Azure" id="arch-pvia-2vms-azure">
+    <mxGraphModel dx="1570" dy="830" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="grp-actores" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;startSize=30;rounded=1;fontSize=12;" value="ACTORES Y ENTORNO LOCAL (QUEVEDO)" vertex="1">
+          <mxGeometry height="390" width="250" x="30" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="act-cajera" parent="grp-actores" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" value="Cajera-vendedora (SH-01) Ventas rápidas y proformas" vertex="1">
+          <mxGeometry height="55" width="220" x="15" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="act-vendedor" parent="grp-actores" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" value="Vendedor nuevo (SH-04) Búsqueda por sinónimos y asesoría" vertex="1">
+          <mxGeometry height="55" width="220" x="15" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="act-digitador" parent="grp-actores" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" value="Digitador de inventario (SH-05) Catálogo, atributos, stock y pedidos 24-48h" vertex="1">
+          <mxGeometry height="55" width="220" x="15" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="act-gerente" parent="grp-actores" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" value="Gerente / Propietario (SH-02 / SH-03) Tarifas, rotación y reportes" vertex="1">
+          <mxGeometry height="55" width="220" x="15" y="255" as="geometry" />
+        </mxCell>
+        <mxCell id="act-qa" parent="grp-actores" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;fontSize=11;" value="Equipo QA / Desarrolladores Ejecución local de pytest (20 unidades)" vertex="1">
+          <mxGeometry height="50" width="220" x="15" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-externos" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=30;rounded=1;fontSize=12;" value="SERVICIOS EXTERNOS / ZONA GRIS" vertex="1">
+          <mxGeometry height="290" width="250" x="30" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-ia" parent="grp-externos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Servicio Inferencia IA (EXT-01) Opcional / Mockeable en pruebas (Solo specs técnicas, sin PII - LOPDP)" vertex="1">
+          <mxGeometry height="65" width="220" x="15" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-contable" parent="grp-externos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;fontSize=11;" value="Sistema Contable Actual (EXT-02) Convivencia / exportación de ventas (En stand by de integración directa)" vertex="1">
+          <mxGeometry height="65" width="220" x="15" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-sri" parent="grp-externos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;fontSize=11;" value="Portal SRI Ecuador (EXT-03) ZONA GRIS (Stand by - fuera del MVP)" vertex="1">
+          <mxGeometry height="65" width="220" x="15" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-azure" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f0f7ff;strokeColor=#3b82f6;fontStyle=1;startSize=32;rounded=1;fontSize=13;" value="AZURE CLOUD (PLAN ESTUDIANTIL) · VIRTUAL NETWORK (VNet Privada 10.0.0.0/16)" vertex="1">
+          <mxGeometry height="710" width="1020" x="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="vm1-box" parent="grp-azure" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;startSize=30;rounded=1;fontSize=12;" value="VM-1: pvia-app-vm (Ubuntu Server 22.04 LTS · B1s/B2ats_v2)" vertex="1">
+          <mxGeometry height="630" width="470" x="25" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="vm1-ui" parent="vm1-box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontStyle=1;fontSize=11;" value="Capa de Entrada (CLI main.py / API REST FastAPI)" vertex="1">
+          <mxGeometry height="55" width="430" x="20" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="vm1-core" parent="vm1-box" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontStyle=1;startSize=26;rounded=1;fontSize=11;" value="Núcleo de Lógica de Negocio Pura (src/ · 20 Unidades Testeables)" vertex="1">
+          <mxGeometry height="260" width="430" x="20" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-cat" parent="vm1-core" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef7ed;strokeColor=#82b366;fontSize=10;" value="src/catalogo.py (PU-01 a PU-05) Búsqueda por código, nombre y sinónimos locales (&#39;automático&#39;, &#39;vela&#39;, &#39;bomba bala&#39;)" vertex="1">
+          <mxGeometry height="95" width="192" x="15" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-inv" parent="vm1-core" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef7ed;strokeColor=#82b366;fontSize=10;" value="src/inventario.py (PU-06 a PU-10) Control de stock, ingresos, stock mínimo y gestión de pedidos en 24-48 horas" vertex="1">
+          <mxGeometry height="95" width="192" x="223" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-rec" parent="vm1-core" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3edf7;strokeColor=#9673a6;fontSize=10;" value="src/recomendaciones.py (PU-11 a PU-15) Complementos y equivalencias técnicas Regla RE-02: nunca sustituye automático" vertex="1">
+          <mxGeometry height="95" width="192" x="15" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-ven" parent="vm1-core" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef7ed;strokeColor=#82b366;fontSize=10;" value="src/ventas.py (PU-16 a PU-20) 3 listas de precios (final, integrador, especial), proformas y rotación mensual" vertex="1">
+          <mxGeometry height="95" width="192" x="223" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="vm1-repo" parent="vm1-box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="Capa de Repositorio / Adaptador DB (db/repository.py + config.py) Variables de entorno (.env): DB_HOST, DB_PORT, DB_NAME, DB_USER" vertex="1">
+          <mxGeometry height="65" width="430" x="20" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="vm1-tests" parent="vm1-box" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" value="Suite de Pruebas Unitarias (tests/ · pytest) • Ejecución aislada en memoria/mocks sin requerir red ni VM-2 • 20 unidades x &gt;=3 casos = &gt;=60 casos (V&amp;V de Software)" vertex="1">
+          <mxGeometry height="120" width="430" x="20" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-ui-core" edge="1" parent="vm1-box" source="vm1-ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#82b366;fontSize=10;" target="vm1-core" value="Llama funciones puras">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-core-repo" edge="1" parent="vm1-box" source="vm1-core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#d6b656;fontSize=10;" target="vm1-repo" value="Persiste / Consulta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-tests-core" edge="1" parent="vm1-box" source="vm1-tests" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#666666;fontSize=10;" target="vm1-core" value="Importa y valida PU-01..PU-20">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="10" y="545" />
+              <mxPoint x="10" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vm2-box" parent="grp-azure" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;startSize=30;rounded=1;fontSize=12;" value="VM-2: pvia-db-vm (Ubuntu Server 22.04 LTS · SGBD PostgreSQL 16 :5432)" vertex="1">
+          <mxGeometry height="630" width="450" x="545" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="vm2-nsg" parent="vm2-box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=11;" value="Seguridad de Red Azure (NSG + pg_hba.conf) Puerto TCP 5432 abierto SOLO para IP privada de VM-1 (bloqueado a Internet)" vertex="1">
+          <mxGeometry height="60" width="410" x="20" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="vm2-schema" parent="vm2-box" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontStyle=1;startSize=26;rounded=1;fontSize=11;" value="Esquema Relacional PVIA (Base de Datos: pvia_db)" vertex="1">
+          <mxGeometry height="220" width="410" x="20" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-cat" parent="vm2-schema" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fcf7e3;strokeColor=#d6b656;fontSize=11;" value="• producto, categoria, sinonimo_local • atributo_tecnico, compatibilidad_producto" vertex="1">
+          <mxGeometry height="50" width="380" x="15" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-inv" parent="vm2-schema" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fcf7e3;strokeColor=#d6b656;fontSize=11;" value="• inventario, movimiento_stock, pedido_24_48h • auditoria_stock (trazabilidad de ingresos/salidas)" vertex="1">
+          <mxGeometry height="50" width="380" x="15" y="98" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-ven" parent="vm2-schema" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fcf7e3;strokeColor=#d6b656;fontSize=11;" value="• lista_precio, proforma, venta, detalle_venta • Datos anonimizados (cumplimiento LOPDP)" vertex="1">
+          <mxGeometry height="50" width="380" x="15" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="vm2-abd" parent="vm2-box" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="Objetos de Administración de Base de Datos (Prácticas ABD) • Roles RBAC: rol_vendedor, rol_digitador, rol_admin, rol_auditor (solo lectura) • Trigger trg_actualizar_stock_venta + Procedimientos almacenados • Índices B-Tree/GIN en códigos y sinónimos (análisis EXPLAIN ANALYZE)" vertex="1">
+          <mxGeometry height="125" width="410" x="20" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="vm2-backup" parent="vm2-box" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" value="Respaldo y Recuperación (Continuidad Operativa) • pg_dump / pg_basebackup programados en disco secundario o Azure Storage • Pruebas de restauración y monitoreo de conexiones activas (pg_stat_activity)" vertex="1">
+          <mxGeometry height="95" width="410" x="20" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-nsg-db" edge="1" parent="vm2-box" source="vm2-nsg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#d6b656;fontSize=10;" target="vm2-schema" value="Tráfico autorizado">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-vm1-vm2" edge="1" parent="grp-azure" source="vm1-repo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#3b82f6;startArrow=classic;endArrow=classic;fontStyle=1;fontSize=10;" target="vm2-nsg" value="Red Privada VNet TCP :5432 (SSL/SQL)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="482" />
+              <mxPoint x="520" y="125" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-act-ui" edge="1" parent="1" source="grp-actores" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6c8ebf;fontSize=10;" target="vm1-ui" value="CLI / HTTP">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="160" />
+              <mxPoint x="310" y="118" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-qa-tests" edge="1" parent="1" source="act-qa" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#666666;dashed=1;fontSize=10;" target="vm1-tests" value="Ejecuta pytest">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="390" />
+              <mxPoint x="310" y="585" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-ia" edge="1" parent="1" source="mod-rec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#9673a6;dashed=1;fontSize=10;" target="ext-ia" value="HTTPS (Opcional / Sin PII)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="325" />
+              <mxPoint x="320" y="538" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BX1sIU7NxpVcBKzGNt5c-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=20;fontFamily=Architects Daughter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DArchitects%2BDaughter;" value="&lt;h3 dir=&quot;ltr&quot; style=&quot;font-family: &amp;quot;Google Sans&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;Qué muestra exactamente este diagrama&lt;/h3&gt;&lt;ul dir=&quot;ltr&quot; style=&quot;padding-inline-start: 32px; font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;li id=&quot;p-rc_145642d2afcfff25-68&quot; style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;p dir=&quot;ltr&quot; id=&quot;p-rc_145642d2afcfff25-70&quot; style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;span style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;b style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;Izquierda (Actores y Servicios Externos):&lt;/b&gt; los roles del establecimiento (&lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;SH-01&lt;/code&gt; a &lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;SH-05&lt;/code&gt;), el equipo de QA corriendo &lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;pytest&lt;/code&gt;, el servicio externo de IA opcional (sin PII bajo LOPDP) y la &lt;b style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;zona gris&lt;/b&gt; (&lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;EXT-02&lt;/code&gt; y &lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;EXT-03&lt;/code&gt; SRI) marcada con bordes discontinuos fuera del núcleo cerrado&lt;/span&gt;&lt;span class=&quot;&quot; style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;sup class=&quot;superscript&quot; style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important; font-size: 16px !important; background-color: transparent !important;&quot;&gt;&lt;/sup&gt;&lt;/span&gt;&lt;span style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;.&lt;/span&gt;   &lt;/p&gt;&lt;/li&gt;&lt;li id=&quot;p-rc_145642d2afcfff25-69&quot; style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;p dir=&quot;ltr&quot; id=&quot;p-rc_145642d2afcfff25-71&quot; style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;span style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;b style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;Centro (&lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;VM-1: pvia-app-vm&lt;/code&gt; en Ubuntu):&lt;/b&gt; la capa de entrada (CLI/FastAPI), los &lt;b style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;4 módulos puros con las 20 unidades de negocio&lt;/b&gt; (&lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;PU-01&lt;/code&gt; a &lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;PU-20&lt;/code&gt;), la suite local de &lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;pytest&lt;/code&gt; (&lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&amp;gt;= 60&lt;/code&gt; casos aislados) y el adaptador de base de datos configurado por variables de entorno&lt;/span&gt;&lt;span class=&quot;&quot; style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;sup class=&quot;superscript&quot; style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important; font-size: 16px !important; background-color: transparent !important;&quot;&gt;&lt;/sup&gt;&lt;/span&gt;&lt;span style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;.&lt;/span&gt;   &lt;/p&gt;&lt;/li&gt;&lt;li style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;p dir=&quot;ltr&quot; style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;&lt;b style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;Derecha (&lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;VM-2: pvia-db-vm&lt;/code&gt; en Ubuntu + PostgreSQL 16):&lt;/b&gt; conectada por &lt;b style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;VNet privada&lt;/b&gt; (&lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;TCP :5432&lt;/code&gt;) restringida por NSG y &lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;pg_hba.conf&lt;/code&gt;, incluyendo las tablas del esquema &lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;pvia_db&lt;/code&gt;, roles RBAC, triggers, índices y respaldos (&lt;code style=&quot;font-family: &amp;quot;Google Sans Text&amp;quot;, sans-serif !important; line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;pg_dump&lt;/code&gt;) para tus prácticas de &lt;b style=&quot;line-height: 1.15 !important; margin-top: 0px !important; margin-left: 0px !important; margin-right: 0px !important;&quot;&gt;Administración de Base de Datos&lt;/b&gt;.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;" vertex="1">
+          <mxGeometry height="310" width="1330" x="30" y="900" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

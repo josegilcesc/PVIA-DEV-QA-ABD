@@ -1,0 +1,45 @@
+[project]
+name = "pvia-dev-qa-abd"
+version = "0.1.0"
+description = "Módulos de desarrollo, calidad (V&V) y base de datos (ABD) para PVIA"
+requires-python = ">=3.11"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+
+[tool.setuptools]
+py-modules = ["config", "main"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src", "src.*", "db", "db.*"]
+namespaces = false
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "db"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort (orden de importaciones)
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade (anotaciones modernas list/dict/X | None)
+    "SIM", # flake8-simplify
+]
+ignore = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "db"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"

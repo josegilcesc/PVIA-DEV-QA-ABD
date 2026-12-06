@@ -1,0 +1,206 @@
+<mxfile host="app.diagrams.net" modified="2026-12-05T21:59:00.000Z" agent="draw.io" version="24.7.17">
+  <diagram name="Arquitectura PVIA - 2 VMs Azure" id="arch-pvia-2vms-azure">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- BLOQUE 1: ACTORES Y ENTORNO LOCAL -->
+        <mxCell id="grp-actores" value="ACTORES Y ENTORNO LOCAL (QUEVEDO)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;startSize=30;rounded=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="40" width="250" height="390" as="geometry" />
+        </mxCell>
+        <mxCell id="act-cajera" value="Cajera-vendedora (SH-01)
+Ventas rápidas y proformas" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="grp-actores">
+          <mxGeometry x="15" y="45" width="220" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="act-vendedor" value="Vendedor nuevo (SH-04)
+Búsqueda por sinónimos y asesoría" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="grp-actores">
+          <mxGeometry x="15" y="115" width="220" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="act-digitador" value="Digitador de inventario (SH-05)
+Catálogo, atributos, stock y pedidos 24-48h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="grp-actores">
+          <mxGeometry x="15" y="185" width="220" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="act-gerente" value="Gerente / Propietario (SH-02 / SH-03)
+Tarifas, rotación y reportes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="grp-actores">
+          <mxGeometry x="15" y="255" width="220" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="act-qa" value="Equipo QA / Desarrolladores
+Ejecución local de pytest (20 unidades)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;fontSize=11;" vertex="1" parent="grp-actores">
+          <mxGeometry x="15" y="325" width="220" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- BLOQUE 2: SERVICIOS EXTERNOS Y ZONA GRIS -->
+        <mxCell id="grp-externos" value="SERVICIOS EXTERNOS / ZONA GRIS" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=30;rounded=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="460" width="250" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-ia" value="Servicio Inferencia IA (EXT-01)
+Opcional / Mockeable en pruebas
+(Solo specs técnicas, sin PII - LOPDP)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="grp-externos">
+          <mxGeometry x="15" y="45" width="220" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-contable" value="Sistema Contable Actual (EXT-02)
+Convivencia / exportación de ventas
+(En stand by de integración directa)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;fontSize=11;" vertex="1" parent="grp-externos">
+          <mxGeometry x="15" y="125" width="220" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-sri" value="Portal SRI Ecuador (EXT-03)
+ZONA GRIS (Stand by - fuera del MVP)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;fontSize=11;" vertex="1" parent="grp-externos">
+          <mxGeometry x="15" y="205" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- CONTENEDOR AZURE VNET -->
+        <mxCell id="grp-azure" value="AZURE CLOUD (PLAN ESTUDIANTIL) · VIRTUAL NETWORK (VNet Privada 10.0.0.0/16)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f0f7ff;strokeColor=#3b82f6;fontStyle=1;startSize=32;rounded=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="340" y="40" width="1020" height="710" as="geometry" />
+        </mxCell>
+
+        <!-- VM 1: APLICACION -->
+        <mxCell id="vm1-box" value="VM-1: pvia-app-vm (Ubuntu Server 22.04 LTS · B1s/B2ats_v2)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;startSize=30;rounded=1;fontSize=12;" vertex="1" parent="grp-azure">
+          <mxGeometry x="25" y="50" width="470" height="630" as="geometry" />
+        </mxCell>
+
+        <!-- CAPA INTERFAZ / API -->
+        <mxCell id="vm1-ui" value="Capa de Entrada (CLI main.py / API REST FastAPI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontStyle=1;fontSize=11;" vertex="1" parent="vm1-box">
+          <mxGeometry x="20" y="45" width="430" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- NUCLEO DE NEGOCIO (20 FUNCIONES PURAS) -->
+        <mxCell id="vm1-core" value="Núcleo de Lógica de Negocio Pura (src/ · 20 Unidades Testeables)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontStyle=1;startSize=26;rounded=1;fontSize=11;" vertex="1" parent="vm1-box">
+          <mxGeometry x="20" y="120" width="430" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-cat" value="src/catalogo.py (PU-01 a PU-05)
+Búsqueda por código, nombre y sinónimos
+locales ('automático', 'vela', 'bomba bala')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef7ed;strokeColor=#82b366;fontSize=10;" vertex="1" parent="vm1-core">
+          <mxGeometry x="15" y="38" width="192" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-inv" value="src/inventario.py (PU-06 a PU-10)
+Control de stock, ingresos, stock mínimo
+y gestión de pedidos en 24-48 horas" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef7ed;strokeColor=#82b366;fontSize=10;" vertex="1" parent="vm1-core">
+          <mxGeometry x="223" y="38" width="192" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-rec" value="src/recomendaciones.py (PU-11 a PU-15)
+Complementos y equivalencias técnicas
+Regla RE-02: nunca sustituye automático" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3edf7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="vm1-core">
+          <mxGeometry x="15" y="148" width="192" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-ven" value="src/ventas.py (PU-16 a PU-20)
+3 listas de precios (final, integrador,
+especial), proformas y rotación mensual" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef7ed;strokeColor=#82b366;fontSize=10;" vertex="1" parent="vm1-core">
+          <mxGeometry x="223" y="148" width="192" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- CAPA DE PERSISTENCIA Y TESTS -->
+        <mxCell id="vm1-repo" value="Capa de Repositorio / Adaptador DB (db/repository.py + config.py)
+Variables de entorno (.env): DB_HOST, DB_PORT, DB_NAME, DB_USER" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="vm1-box">
+          <mxGeometry x="20" y="400" width="430" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vm1-tests" value="Suite de Pruebas Unitarias (tests/ · pytest)
+• Ejecución aislada en memoria/mocks sin requerir red ni VM-2
+• 20 unidades x >=3 casos = >=60 casos (V&V de Software)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" vertex="1" parent="vm1-box">
+          <mxGeometry x="20" y="485" width="430" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- VM 2: BASE DE DATOS -->
+        <mxCell id="vm2-box" value="VM-2: pvia-db-vm (Ubuntu Server 22.04 LTS · SGBD PostgreSQL 16 :5432)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;startSize=30;rounded=1;fontSize=12;" vertex="1" parent="grp-azure">
+          <mxGeometry x="545" y="50" width="450" height="630" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vm2-nsg" value="Seguridad de Red Azure (NSG + pg_hba.conf)
+Puerto TCP 5432 abierto SOLO para IP privada de VM-1 (bloqueado a Internet)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=11;" vertex="1" parent="vm2-box">
+          <mxGeometry x="20" y="45" width="410" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vm2-schema" value="Esquema Relacional PVIA (Base de Datos: pvia_db)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontStyle=1;startSize=26;rounded=1;fontSize=11;" vertex="1" parent="vm2-box">
+          <mxGeometry x="20" y="125" width="410" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-cat" value="• producto, categoria, sinonimo_local
+• atributo_tecnico, compatibilidad_producto" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fcf7e3;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="vm2-schema">
+          <mxGeometry x="15" y="38" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-inv" value="• inventario, movimiento_stock, pedido_24_48h
+• auditoria_stock (trazabilidad de ingresos/salidas)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fcf7e3;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="vm2-schema">
+          <mxGeometry x="15" y="98" width="380" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-ven" value="• lista_precio, proforma, venta, detalle_venta
+• Datos anonimizados (cumplimiento LOPDP)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#fcf7e3;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="vm2-schema">
+          <mxGeometry x="15" y="158" width="380" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vm2-abd" value="Objetos de Administración de Base de Datos (Prácticas ABD)
+• Roles RBAC: rol_vendedor, rol_digitador, rol_admin, rol_auditor (solo lectura)
+• Trigger trg_actualizar_stock_venta + Procedimientos almacenados
+• Índices B-Tree/GIN en códigos y sinónimos (análisis EXPLAIN ANALYZE)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="vm2-box">
+          <mxGeometry x="20" y="365" width="410" height="125" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vm2-backup" value="Respaldo y Recuperación (Continuidad Operativa)
+• pg_dump / pg_basebackup programados en disco secundario o Azure Storage
+• Pruebas de restauración y monitoreo de conexiones activas (pg_stat_activity)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="vm2-box">
+          <mxGeometry x="20" y="510" width="410" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- CONEXIONES -->
+        <mxCell id="edge-act-ui" value="CLI / HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6c8ebf;fontSize=10;" edge="1" parent="1" source="grp-actores" target="vm1-ui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="160" />
+              <mxPoint x="310" y="118" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-qa-tests" value="Ejecuta pytest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#666666;dashed=1;fontSize=10;" edge="1" parent="1" source="act-qa" target="vm1-tests">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="390" />
+              <mxPoint x="310" y="585" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-ia" value="HTTPS (Opcional / Sin PII)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#9673a6;dashed=1;fontSize=10;" edge="1" parent="1" source="mod-rec" target="ext-ia">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="325" />
+              <mxPoint x="320" y="538" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-ui-core" value="Llama funciones puras" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#82b366;fontSize=10;" edge="1" parent="vm1-box" source="vm1-ui" target="vm1-core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-core-repo" value="Persiste / Consulta" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#d6b656;fontSize=10;" edge="1" parent="vm1-box" source="vm1-core" target="vm1-repo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-tests-core" value="Importa y valida
+PU-01..PU-20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#666666;fontSize=10;" edge="1" parent="vm1-box" source="vm1-tests" target="vm1-core">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="10" y="545" />
+              <mxPoint x="10" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-vm1-vm2" value="Red Privada VNet
+TCP :5432 (SSL/SQL)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#3b82f6;startArrow=classic;endArrow=classic;fontStyle=1;fontSize=10;" edge="1" parent="grp-azure" source="vm1-repo" target="vm2-nsg">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="482" />
+              <mxPoint x="520" y="125" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-nsg-db" value="Tráfico autorizado" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#d6b656;fontSize=10;" edge="1" parent="vm2-box" source="vm2-nsg" target="vm2-schema">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
