@@ -190,5 +190,5 @@ Las pruebas usan datos ficticios en memoria; no requieren PostgreSQL ni credenci
 
 ## Organización académica
 
-- Desarrollo y ABD: José Ignacio Gilces Carranza.
+- Desarrollo y ABD: José Ignacio Gilces Carranza y Frixon Fernando Morán Pilaguano.
 - V&V: José Ignacio Gilces Carranza y Frixon Fernando Morán Pilaguano.
