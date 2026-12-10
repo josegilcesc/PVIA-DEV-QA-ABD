@@ -8,9 +8,29 @@ Prototipo educativo en Python 3.11+ para una plataforma de ventas y recomendaci�
 - Unidades `metro`, `rollo`, `unidad` y `caja`, incluidas cantidades fraccionadas para productos vendidos por longitud.
 - Precios `cliente_final`, `integrador` y `especial`, calculados con `Decimal`.
 - Complementos y equivalencias técnicas informativas. Una equivalencia nunca se aplica sin confirmación explícita del vendedor (RE-02).
-- Control de inventario, Kardex, alertas de stock crítico y propuestas de pedido en 24–48 horas.
+- Control de inventario, proyección de stock a partir de movimientos Kardex, alertas de stock crítico y propuestas de pedido en 24–48 horas.
 - Reporte mensual de ventas y una rotación estimada sobre el stock disponible/minimo utilizado por la demo.
 - Datos sintéticos únicamente; no almacenar datos personales reales. La integración directa con el SRI está fuera del MVP.
+
+## Proyección de stock desde movimientos Kardex
+
+`calcular_stock_proyectado` en `src/inventario.py` calcula el saldo aplicando los movimientos en el orden recibido. Cada movimiento debe ser un mapeo con exactamente dos campos: `tipo` (`"ingreso"` o `"salida"`) y `cantidad` positiva. Las cantidades admiten `Decimal` para conservar precisión; una salida que exceda el saldo disponible o cualquier movimiento inválido produce `ValueError`. Una secuencia vacía conserva el stock inicial.
+
+```python
+from decimal import Decimal
+
+from src.inventario import calcular_stock_proyectado
+
+stock_final = calcular_stock_proyectado(
+    Decimal("2.00"),
+    [
+        {"tipo": "ingreso", "cantidad": Decimal("1.50")},
+        {"tipo": "salida", "cantidad": Decimal("0.25")},
+    ],
+)
+```
+
+El resultado del ejemplo es `Decimal("3.25")`. Esta función solo calcula la proyección: no persiste movimientos ni modifica el stock del catálogo.
 
 ## Estructura
 
@@ -154,6 +174,12 @@ Las pruebas usan datos ficticios en memoria; no requieren PostgreSQL ni credenci
 
    ```bash
    python -B -m pytest -v tests/test_inventario.py
+   ```
+
+   Para ejecutar únicamente los casos PU-21 de proyección Kardex:
+
+   ```bash
+   python -B -m pytest -v --durations=0 tests/test_inventario.py -k pu21
    ```
 
 6. Para ejecutar las pruebas desde el panel **Testing** (icono de matraz):

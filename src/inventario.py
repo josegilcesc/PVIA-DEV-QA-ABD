@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from decimal import Decimal
 
 from src._comun import (
@@ -32,6 +33,36 @@ def registrar_salida(stock_actual: ValorDecimal, cantidad: ValorDecimal) -> Deci
     if salida > stock:
         raise ValueError("No hay stock suficiente para registrar la salida")
     return stock - salida
+
+
+def calcular_stock_proyectado(
+    stock_actual: ValorDecimal,
+    movimientos: Sequence[Mapping[str, object]],
+) -> Decimal:
+    """Calcula el saldo final aplicando movimientos Kardex en orden."""
+    if not isinstance(movimientos, Sequence) or isinstance(movimientos, (str, bytes)):
+        raise ValueError("movimientos debe ser una secuencia")
+
+    stock = a_decimal(stock_actual, "stock_actual", minimo=Decimal("0"))
+    for movimiento in movimientos:
+        if not isinstance(movimiento, Mapping):
+            raise ValueError("Cada movimiento debe ser un mapeo")
+        if set(movimiento) != {"tipo", "cantidad"}:
+            raise ValueError("Cada movimiento debe incluir solo tipo y cantidad")
+
+        tipo = texto_requerido(movimiento.get("tipo"), "tipo").casefold()
+        cantidad = a_decimal(
+            movimiento.get("cantidad"), "cantidad", minimo=Decimal("0")
+        )
+        if cantidad == 0:
+            raise ValueError("La cantidad del movimiento debe ser mayor que cero")
+        if tipo == "ingreso":
+            stock = registrar_ingreso(stock, cantidad)
+        elif tipo == "salida":
+            stock = registrar_salida(stock, cantidad)
+        else:
+            raise ValueError("El tipo de movimiento debe ser ingreso o salida")
+    return stock
 
 
 def calcular_stock_critico(stock: ValorDecimal, stock_minimo: ValorDecimal) -> bool:

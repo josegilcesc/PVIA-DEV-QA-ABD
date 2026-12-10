@@ -7,11 +7,76 @@ import pytest
 
 from src.inventario import (
     calcular_stock_critico,
+    calcular_stock_proyectado,
     generar_alertas_stock,
     proponer_pedido_reposicion,
     registrar_ingreso,
     registrar_salida,
 )
+
+
+def test_pu21_cp01_proyectar_movimientos_combinados() -> None:
+    """PU-21-CP-01: aplica ingresos y salidas en el orden recibido."""
+    movimientos = [
+        {"tipo": "ingreso", "cantidad": Decimal("1.5")},
+        {"tipo": "salida", "cantidad": Decimal("0.25")},
+        {"tipo": "ingreso", "cantidad": Decimal("0.05")},
+    ]
+
+    assert calcular_stock_proyectado(Decimal("2"), movimientos) == Decimal("3.30")
+
+
+def test_pu21_cp02_conservar_cantidades_fraccionadas() -> None:
+    """PU-21-CP-02: conserva la precisión decimal al proyectar cantidades fraccionadas."""
+    movimientos = [
+        {"tipo": "ingreso", "cantidad": Decimal("0.01")},
+        {"tipo": "salida", "cantidad": Decimal("0.005")},
+    ]
+
+    assert calcular_stock_proyectado(Decimal("0.015"), movimientos) == Decimal("0.020")
+
+
+def test_pu21_cp03_lista_vacia_conserva_stock_inicial() -> None:
+    """PU-21-CP-03: devuelve el stock inicial si no hay movimientos."""
+    assert calcular_stock_proyectado(Decimal("2.50"), []) == Decimal("2.50")
+
+
+def test_pu21_cp04_rechazar_movimientos_invalidos() -> None:
+    """PU-21-CP-04: rechaza tipo, cantidad y estructura de movimiento inválidos."""
+    with pytest.raises(ValueError):
+        calcular_stock_proyectado(
+            Decimal("1"), [{"tipo": "ajuste", "cantidad": Decimal("1")}]
+        )
+    with pytest.raises(ValueError):
+        calcular_stock_proyectado(
+            Decimal("1"), [{"tipo": "ingreso", "cantidad": Decimal("0")}]
+        )
+    with pytest.raises(ValueError):
+        calcular_stock_proyectado(Decimal("1"), [{"tipo": "salida"}])
+    with pytest.raises(ValueError):
+        calcular_stock_proyectado(
+            Decimal("1"),
+            [{"tipo": "ingreso", "cantidad": 1, "fecha": "hoy"}],
+        )
+
+
+def test_pu21_cp05_rechazar_salida_superior_al_stock_proyectado() -> None:
+    """PU-21-CP-05: rechaza una salida que haría negativo el saldo acumulado."""
+    movimientos = [
+        {"tipo": "ingreso", "cantidad": Decimal("0.5")},
+        {"tipo": "salida", "cantidad": Decimal("1.51")},
+    ]
+
+    with pytest.raises(ValueError):
+        calcular_stock_proyectado(Decimal("1"), movimientos)
+
+
+def test_pu21_cp06_rechazar_stock_inicial_o_secuencia_invalidos() -> None:
+    """PU-21-CP-06: exige stock inicial no negativo y una secuencia de movimientos."""
+    with pytest.raises(ValueError):
+        calcular_stock_proyectado(Decimal("-0.01"), [])
+    with pytest.raises(ValueError):
+        calcular_stock_proyectado(Decimal("1"), "ingreso")
 
 
 def test_pu06_cp01_registrar_ingreso_entero() -> None:
