@@ -50,7 +50,8 @@ def validar_producto_datos(producto: Producto) -> None:
         texto_requerido(producto.get(campo), campo)
 
     categoria = texto_requerido(producto.get("categoria"), "categoria")
-    if categoria not in CATEGORIAS_INICIALES:
+    categoria_origen = producto.get("categoria_origen")
+    if categoria not in CATEGORIAS_INICIALES and categoria_origen != categoria:
         raise ValueError(f"Categoría no permitida: {categoria}")
     unidad = texto_requerido(producto.get("unidad_medida"), "unidad_medida")
     if unidad not in UNIDADES_MEDIDA:

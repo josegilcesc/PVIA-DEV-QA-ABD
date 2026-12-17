@@ -17,6 +17,7 @@ _VALID_SSL_MODES = {
     "verify-full",
 }
 _ENV_KEY_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +31,10 @@ class Settings:
     db_user: str
     db_password: str = field(repr=False)
     db_sslmode: str
+    web_secret: str = field(default="", repr=False)
+    web_cookie_secure: bool = False
+    groq_api_key: str = field(default="", repr=False)
+    groq_model: str = _DEFAULT_GROQ_MODEL
 
 
 def _read_env_file(path: Path) -> dict[str, str]:
@@ -87,6 +92,10 @@ def get_settings(
     if sslmode not in _VALID_SSL_MODES:
         raise ValueError(f"DB_SSLMODE inválido: {sslmode}")
 
+    raw_cookie_secure = values.get("PVIA_COOKIE_SECURE", "false").strip().lower()
+    if raw_cookie_secure not in {"true", "false"}:
+        raise ValueError("PVIA_COOKIE_SECURE debe ser 'true' o 'false'")
+
     settings = Settings(
         mode=mode,
         db_host=values.get("DB_HOST", "localhost").strip(),
@@ -95,6 +104,11 @@ def get_settings(
         db_user=values.get("DB_USER", "pvia_app").strip(),
         db_password=values.get("DB_PASSWORD", ""),
         db_sslmode=sslmode,
+        web_secret=values.get("PVIA_WEB_SECRET", "").strip(),
+        web_cookie_secure=raw_cookie_secure == "true",
+        groq_api_key=values.get("GROQ_API_KEY", "").strip(),
+        groq_model=values.get("GROQ_MODEL", _DEFAULT_GROQ_MODEL).strip()
+        or _DEFAULT_GROQ_MODEL,
     )
     if mode == "postgres":
         required_fields = {

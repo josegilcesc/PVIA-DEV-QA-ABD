@@ -10,9 +10,10 @@ build-backend = "setuptools.build_meta"
 
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.2,<4"]
+web = ["Flask>=3.1,<4"]
 
 [tool.setuptools]
-py-modules = ["config", "main"]
+py-modules = ["config", "main", "web_app", "reset_user_password", "seed_productos_demo"]
 
 [tool.setuptools.packages.find]
 where = ["."]

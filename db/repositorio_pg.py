@@ -53,6 +53,7 @@ class RepositorioPVIA:
                 password=self.settings.db_password,
                 sslmode=self.settings.db_sslmode,
                 connect_timeout=5,
+                autocommit=True,
             )
 
     def _conexion(self) -> Any:
@@ -71,6 +72,23 @@ class RepositorioPVIA:
             cursor.execute("SELECT EXISTS (SELECT 1 FROM producto)")
             if cursor.fetchone()[0]:
                 return
+
+            cursor.execute(
+                """
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM information_schema.columns
+                        WHERE table_schema = 'public'
+                          AND table_name = 'producto'
+                          AND column_name = 'codigo'
+                    )
+                    """
+            )
+            if not cursor.fetchone()[0]:
+                raise RuntimeError(
+                    "El catálogo está vacío y su esquema no es el del prototipo; "
+                    "no se cargarán productos sintéticos."
+                )
 
             for categoria in CATEGORIAS_INICIALES:
                 cursor.execute(
@@ -152,30 +170,69 @@ class RepositorioPVIA:
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT p.codigo, p.codigo_barras, p.nombre, c.nombre, p.seccion_percha,
-                       p.marca, u.nombre, p.atributos_tecnicos, p.stock, p.stock_minimo
+                SELECT p.id_producto, p.codigo_barra, p.nombre_producto,
+                       c.nombre_categoria, u.nombre_unidad, u.abreviatura,
+                       p.especificaciones_tecnicas, p.stock_actual, p.stock_minimo,
+                       p.precio_unitario
                 FROM producto AS p
                 JOIN categoria AS c ON c.id_categoria = p.id_categoria
                 JOIN unidad_medida AS u ON u.id_unidad = p.id_unidad
-                WHERE p.activo
-                ORDER BY p.codigo
+                WHERE COALESCE(p.activo, TRUE)
+                ORDER BY p.id_producto
                 """
             )
-            for row in cursor.fetchall():
-                codigo = row[0]
+            for (
+                id_producto,
+                codigo_barra,
+                nombre,
+                categoria,
+                nombre_unidad,
+                abreviatura,
+                especificaciones,
+                stock,
+                stock_minimo,
+                precio,
+            ) in cursor.fetchall():
+                codigo = str(codigo_barra or f"PVIA-{id_producto}").strip().upper()
+                unidad_cruda = str(nombre_unidad).casefold().strip()
+                abreviatura_limpia = str(abreviatura).casefold().strip()
+                unidades = {
+                    "metro": "metro",
+                    "m": "metro",
+                    "rollo": "rollo",
+                    "unidad": "unidad",
+                    "und": "unidad",
+                    "caja": "caja",
+                }
+                unidad = unidades.get(unidad_cruda) or unidades.get(abreviatura_limpia)
+                if unidad is None:
+                    raise ValueError(
+                        f"Unidad de medida no soportada en el producto {codigo}"
+                    )
+                codigo_barras_normalizado = str(codigo_barra or codigo).strip()
                 catalogo[codigo] = {
                     "codigo": codigo,
-                    "codigo_barras": row[1],
-                    "nombre": row[2],
-                    "categoria": row[3],
-                    "seccion_percha": row[4],
-                    "marca": row[5],
-                    "unidad_medida": row[6],
-                    "atributos_tecnicos": row[7],
-                    "stock": row[8],
-                    "stock_minimo": row[9],
+                    "id_producto": id_producto,
+                    "codigo_barras": codigo_barras_normalizado,
+                    "nombre": nombre,
+                    "categoria": categoria,
+                    "categoria_origen": categoria,
+                    "seccion_percha": "No especificada",
+                    "marca": "No especificada",
+                    "unidad_medida": unidad,
+                    "atributos_tecnicos": (
+                        {"especificaciones": especificaciones}
+                        if especificaciones and str(especificaciones).strip()
+                        else {}
+                    ),
+                    "stock": stock,
+                    "stock_minimo": stock_minimo,
                     "sinonimos": [],
-                    "precios": {},
+                    "precios": {
+                        "cliente_final": precio,
+                        "integrador": precio,
+                        "especial": precio,
+                    },
                     "complementos": [],
                     "equivalencias": [],
                 }
@@ -183,26 +240,129 @@ class RepositorioPVIA:
             if not catalogo:
                 raise ValueError("El catálogo PostgreSQL está vacío; inicializa el catálogo.")
 
-            cursor.execute("SELECT codigo_producto, termino FROM sinonimo_local")
-            for codigo, termino in cursor.fetchall():
-                catalogo[codigo]["sinonimos"].append(termino)  # type: ignore[union-attr]
-
-            cursor.execute("SELECT codigo_producto, lista, precio FROM precio_producto")
-            for codigo, lista, precio in cursor.fetchall():
-                catalogo[codigo]["precios"][lista] = precio  # type: ignore[index]
-
-            cursor.execute(
-                "SELECT codigo_producto, codigo_complemento FROM complemento_producto"
-            )
-            for codigo, complemento in cursor.fetchall():
-                catalogo[codigo]["complementos"].append(complemento)  # type: ignore[union-attr]
-
-            cursor.execute(
-                "SELECT codigo_producto, codigo_equivalente FROM equivalencia_producto"
-            )
-            for codigo, equivalente in cursor.fetchall():
-                catalogo[codigo]["equivalencias"].append(equivalente)  # type: ignore[union-attr]
         return catalogo
+
+    def obtener_clientes_activos(self) -> list[dict[str, object]]:
+        """Devuelve los datos mínimos de clientes activos para seleccionar una venta."""
+        if self.settings.mode == "memory":
+            return []
+
+        connection = self._conexion()
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                    SELECT id_cliente, identificacion, nombres, apellidos
+                    FROM public.cliente
+                    WHERE COALESCE(activo, TRUE)
+                    ORDER BY nombres, apellidos, id_cliente
+                    """
+            )
+            return [
+                {
+                    "id_cliente": id_cliente,
+                    "identificacion": identificacion,
+                    "nombre": " ".join(
+                        parte for parte in (nombres, apellidos) if parte
+                    ),
+                }
+                for id_cliente, identificacion, nombres, apellidos in cursor.fetchall()
+            ]
+
+    def obtener_usuario_login(self, correo: str) -> dict[str, object] | None:
+        """Obtiene los campos mínimos para validar una cuenta de la aplicación."""
+        if self.settings.mode != "postgres":
+            raise RuntimeError("La autenticación requiere APP_MODE=postgres")
+
+        correo_limpio = texto_requerido(correo, "correo").casefold()
+        connection = self._conexion()
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                    SELECT u.id_usuario, u.nombre, u.apellido, u.password_hash,
+                           u.estado, r.nombre_rol, r.activo
+                    FROM public.usuario AS u
+                    JOIN public.rol AS r ON r.id_rol = u.id_rol
+                    WHERE lower(btrim(u.correo)) = %s
+                    LIMIT 2
+                    """,
+                (correo_limpio,),
+            )
+            filas = cursor.fetchall()
+
+        if len(filas) > 1:
+            raise RuntimeError("El correo está duplicado en la tabla de usuarios")
+        if not filas:
+            return None
+
+        id_usuario, nombre, apellido, password_hash, estado, nombre_rol, rol_activo = filas[0]
+        return {
+            "id_usuario": id_usuario,
+            "nombre": nombre,
+            "apellido": apellido,
+            "password_hash": password_hash,
+            "estado": estado,
+            "nombre_rol": nombre_rol,
+            "rol_activo": rol_activo,
+        }
+
+    def establecer_password_hash(self, correo: str, password_hash: str) -> None:
+        """Actualiza el hash de una única cuenta identificada por su correo."""
+        if self.settings.mode != "postgres":
+            raise RuntimeError("El cambio de contraseña requiere APP_MODE=postgres")
+
+        correo_limpio = texto_requerido(correo, "correo").casefold()
+        hash_limpio = texto_requerido(password_hash, "password_hash")
+        connection = self._conexion()
+        with connection.transaction(), connection.cursor() as cursor:
+            cursor.execute(
+                """
+                    SELECT id_usuario
+                    FROM public.usuario
+                    WHERE lower(btrim(correo)) = %s
+                    FOR UPDATE
+                    """,
+                (correo_limpio,),
+            )
+            usuarios = cursor.fetchall()
+            if not usuarios:
+                raise ValueError("No existe una cuenta con ese correo; no se modificó nada.")
+            if len(usuarios) > 1:
+                raise RuntimeError("El correo coincide con más de una cuenta.")
+            cursor.execute(
+                """
+                    UPDATE public.usuario
+                    SET password_hash = %s, fecha_modificacion = CURRENT_TIMESTAMP
+                    WHERE id_usuario = %s
+                    """,
+                (hash_limpio, usuarios[0][0]),
+            )
+            if cursor.rowcount != 1:
+                raise RuntimeError("No se pudo actualizar la contraseña de la cuenta")
+
+    def obtener_estado_usuario_para_reset(self, correo: str) -> bool | None:
+        """Comprueba localmente si una cuenta existe y está activa, sin leer su hash."""
+        if self.settings.mode != "postgres":
+            raise RuntimeError("La autenticación requiere APP_MODE=postgres")
+
+        correo_limpio = texto_requerido(correo, "correo").casefold()
+        connection = self._conexion()
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                    SELECT estado
+                    FROM public.usuario
+                    WHERE lower(btrim(correo)) = %s
+                    LIMIT 2
+                    """,
+                (correo_limpio,),
+            )
+            filas = cursor.fetchall()
+
+        if len(filas) > 1:
+            raise RuntimeError("El correo coincide con más de una cuenta.")
+        if not filas:
+            return None
+        return filas[0][0] is True
 
     def registrar_movimiento(
         self,
@@ -210,6 +370,7 @@ class RepositorioPVIA:
         tipo: str,
         cantidad: Decimal | int | str,
         motivo: str,
+        id_usuario: int | None = None,
     ) -> Decimal:
         """Registra un ingreso o salida y devuelve el stock resultante."""
         codigo_limpio = texto_requerido(codigo, "codigo").upper()
@@ -241,31 +402,73 @@ class RepositorioPVIA:
             })
             return nuevo_stock
 
+        if isinstance(id_usuario, bool) or not isinstance(id_usuario, int) or id_usuario <= 0:
+            raise ValueError("Se requiere un id_usuario válido para registrar el movimiento")
+
         connection = self._conexion()
         with connection.transaction(), connection.cursor() as cursor:
             cursor.execute(
                 """
-                    INSERT INTO movimiento_inventario
-                        (codigo_producto, tipo, cantidad, motivo)
-                    VALUES (%s, %s, %s, %s)
+                    SELECT id_producto, stock_actual
+                    FROM public.producto
+                    WHERE COALESCE(NULLIF(upper(btrim(codigo_barra)), ''),
+                                   'PVIA-' || id_producto::text) = %s
+                      AND COALESCE(activo, TRUE)
+                    FOR UPDATE
                     """,
-                (codigo_limpio, movimiento, unidades, detalle),
+                (codigo_limpio,),
             )
-            cursor.execute("SELECT stock FROM producto WHERE codigo = %s", (codigo_limpio,))
-            row = cursor.fetchone()
-            if row is None:
+            producto = cursor.fetchone()
+            if producto is None:
                 raise ValueError(f"No existe el producto {codigo_limpio}")
-            return row[0]
+
+            id_producto, stock = producto
+            nuevo_stock = (
+                registrar_ingreso(stock, unidades)
+                if movimiento == "ingreso"
+                else registrar_salida(stock, unidades)
+            )
+            cursor.execute(
+                """
+                    UPDATE public.producto
+                    SET stock_actual = %s, fecha_modificacion = CURRENT_TIMESTAMP
+                    WHERE id_producto = %s
+                    """,
+                (nuevo_stock, id_producto),
+            )
+            cursor.execute(
+                """
+                    INSERT INTO public.movimiento_inventario
+                        (id_producto, id_usuario, tipo_movimiento, cantidad,
+                         stock_anterior, stock_nuevo, motivo)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    """,
+                (
+                    id_producto,
+                    id_usuario,
+                    "INGRESO_MANUAL" if movimiento == "ingreso" else "SALIDA_MANUAL",
+                    unidades,
+                    stock,
+                    nuevo_stock,
+                    detalle,
+                ),
+            )
+            return nuevo_stock
 
     def guardar_venta(
         self,
         proforma: dict[str, object],
         fecha: date | None = None,
+        *,
+        id_usuario: int | None = None,
+        id_cliente: int | None = None,
     ) -> dict[str, object]:
         """Confirma y persiste una proforma; el trigger PostgreSQL protege el stock."""
         lista = texto_requerido(proforma.get("lista_precios"), "lista_precios").casefold()
         if lista not in LISTAS_PRECIOS:
             raise ValueError(f"Lista de precios no permitida: {lista}")
+        if self.settings.mode == "postgres" and lista != "cliente_final":
+            raise ValueError("La base de datos configurada solo tiene un precio unitario")
         detalles = proforma.get("detalles")
         if not isinstance(detalles, list) or not detalles:
             raise ValueError("La venta debe incluir detalles")
@@ -280,7 +483,8 @@ class RepositorioPVIA:
                 "codigo": detalle.get("codigo"),
                 "cantidad": detalle.get("cantidad"),
             })
-        proforma_validada = crear_proforma(lineas, lista, self.obtener_catalogo())
+        catalogo_actual = self.obtener_catalogo()
+        proforma_validada = crear_proforma(lineas, lista, catalogo_actual)
         if proforma_validada["total"] != total or proforma_validada["detalles"] != detalles:
             raise ValueError("Los detalles o precios no coinciden con el catálogo vigente")
         detalles = proforma_validada["detalles"]
@@ -324,27 +528,84 @@ class RepositorioPVIA:
                 })
             return deepcopy(venta)
 
+        if (
+            isinstance(id_usuario, bool)
+            or not isinstance(id_usuario, int)
+            or id_usuario <= 0
+        ):
+            raise ValueError("Se requiere un id_usuario válido para guardar la venta")
+        if (
+            isinstance(id_cliente, bool)
+            or not isinstance(id_cliente, int)
+            or id_cliente <= 0
+        ):
+            raise ValueError("Se requiere seleccionar un cliente activo")
+
+        subtotal = total
+        iva = (subtotal * Decimal("0.15")).quantize(Decimal("0.01"))
+        total_facturado = subtotal + iva
         connection = self._conexion()
         with connection.transaction(), connection.cursor() as cursor:
             cursor.execute(
                 """
-                    INSERT INTO venta (fecha, lista_precios, total, estado)
-                    VALUES (%s, %s, %s, 'confirmada')
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM public.usuario AS u
+                        JOIN public.rol AS r ON r.id_rol = u.id_rol
+                        WHERE u.id_usuario = %s
+                          AND u.estado IS TRUE
+                          AND r.activo IS TRUE
+                    )
+                    """,
+                (id_usuario,),
+            )
+            if not cursor.fetchone()[0]:
+                raise ValueError("El usuario de la sesión ya no está activo")
+            cursor.execute(
+                """
+                    SELECT EXISTS (
+                        SELECT 1 FROM public.cliente
+                        WHERE id_cliente = %s AND activo IS TRUE
+                    )
+                    """,
+                (id_cliente,),
+            )
+            if not cursor.fetchone()[0]:
+                raise ValueError("El cliente seleccionado no está activo")
+            cursor.execute(
+                """
+                    INSERT INTO public.venta (
+                        id_cliente, id_usuario, fecha_emision, estado_factura,
+                        subtotal, iva_tarifa_cero, iva_tarifa_vigente, total
+                    )
+                    VALUES (%s, %s, %s, 'Emitida', %s, 0, %s, %s)
                     RETURNING id_venta
                     """,
-                (fecha_venta, lista, total),
+                (
+                    id_cliente,
+                    id_usuario,
+                    fecha_venta,
+                    subtotal,
+                    iva,
+                    total_facturado,
+                ),
             )
             id_venta = cursor.fetchone()[0]
             for detalle in sorted(detalles, key=lambda linea: str(linea["codigo"])):
+                codigo_producto = str(detalle["codigo"]).upper()
+                producto = catalogo_actual.get(codigo_producto)
+                if producto is None:
+                    raise ValueError(f"No existe el producto {codigo_producto}")
                 cursor.execute(
                     """
-                        INSERT INTO detalle_venta
-                            (id_venta, codigo_producto, cantidad, precio_unitario, subtotal)
+                        INSERT INTO public.detalle_venta
+                            (id_venta, id_producto, cantidad,
+                             precio_unitario_venta, subtotal_linea)
                         VALUES (%s, %s, %s, %s, %s)
                         """,
                     (
                         id_venta,
-                        detalle["codigo"],
+                        producto["id_producto"],
                         detalle["cantidad"],
                         detalle["precio_unitario"],
                         detalle["subtotal"],
@@ -354,7 +615,9 @@ class RepositorioPVIA:
             "id_venta": id_venta,
             "fecha": fecha_venta,
             "lista_precios": lista,
-            "total": total,
+            "subtotal": subtotal,
+            "iva": iva,
+            "total": total_facturado,
             "detalles": deepcopy(detalles),
         }
 
@@ -368,20 +631,26 @@ class RepositorioPVIA:
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT id_venta, fecha, lista_precios, total
-                FROM venta
-                WHERE estado = 'confirmada'
-                ORDER BY fecha, id_venta
+                SELECT id_venta, fecha_emision::date, subtotal, total
+                FROM public.venta
+                WHERE lower(COALESCE(estado_factura, '')) NOT IN
+                    ('anulada', 'anulado', 'cancelada', 'cancelado')
+                ORDER BY fecha_emision, id_venta
                 """
             )
             cabeceras = cursor.fetchall()
-            for id_venta, fecha, lista, total in cabeceras:
+            for id_venta, fecha, subtotal, total_facturado in cabeceras:
                 cursor.execute(
                     """
-                    SELECT codigo_producto, cantidad, precio_unitario, subtotal
-                    FROM detalle_venta
-                    WHERE id_venta = %s
-                    ORDER BY id_detalle
+                    SELECT COALESCE(
+                               NULLIF(upper(btrim(p.codigo_barra)), ''),
+                               'PVIA-' || p.id_producto::text
+                           ),
+                           d.cantidad, d.precio_unitario_venta, d.subtotal_linea
+                    FROM public.detalle_venta AS d
+                    JOIN public.producto AS p ON p.id_producto = d.id_producto
+                    WHERE d.id_venta = %s
+                    ORDER BY d.id_detalle
                     """,
                     (id_venta,),
                 )
@@ -397,8 +666,9 @@ class RepositorioPVIA:
                 ventas.append({
                     "id_venta": id_venta,
                     "fecha": fecha,
-                    "lista_precios": lista,
-                    "total": total,
+                    "lista_precios": "cliente_final",
+                    "total": subtotal,
+                    "total_facturado": total_facturado,
                     "detalles": detalles,
                 })
         return ventas
@@ -412,9 +682,19 @@ class RepositorioPVIA:
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT codigo_producto, tipo, cantidad, motivo, fecha
-                FROM movimiento_inventario
-                ORDER BY id_movimiento
+                SELECT COALESCE(
+                           NULLIF(upper(btrim(p.codigo_barra)), ''),
+                           'PVIA-' || p.id_producto::text
+                       ),
+                       CASE
+                           WHEN m.tipo_movimiento ILIKE 'INGRESO%' THEN 'ingreso'
+                           WHEN m.tipo_movimiento ILIKE 'SALIDA%' THEN 'salida'
+                           ELSE lower(m.tipo_movimiento)
+                       END,
+                       m.cantidad, m.motivo, m.fecha_movimiento
+                FROM public.movimiento_inventario AS m
+                JOIN public.producto AS p ON p.id_producto = m.id_producto
+                ORDER BY m.id_movimiento
                 """
             )
             return [

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="sidebar-brand" href="{{ url_for('pos') }}">
+      <strong>PVIA</strong>
+      <small>VENTAS + INVENTARIO</small>
+    </a>
+    <div class="sidebar-section">
+      <small>ESPACIO DE TRABAJO</small>
+      <nav>
+        {% if usuario.rol in ['seller', 'admin'] %}
+        <a class="{{ 'active' if active_page == 'pos' }}" href="{{ url_for('pos') }}"><span>01</span> Punto de venta</a>
+        {% endif %}
+        {% if usuario.rol in ['admin', 'inventory', 'auditor'] %}
+        <a class="{{ 'active' if active_page == 'inventario' }}" href="{{ url_for('inventario') }}"><span>02</span> Catálogo e inventario</a>
+        {% endif %}
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="connection"><span></span> Sistema conectado</div>
+      <div class="location">Sucursal Quevedo<br>Calle 01 · Turno de mañana</div>
+      <div class="user-mini">
+        <strong>{{ usuario.nombre }}</strong>
+        <small>{{ usuario.rol_nombre }}</small>
+        <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+      </div>
+    </div>
+  </aside>
+  <main class="workspace">
+    {% block workspace %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

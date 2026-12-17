@@ -1,0 +1,302 @@
+{% extends "app_shell.html" %}
+{% set active_page = 'pos' %}
+{% block title %}Punto de venta | PVIA{% endblock %}
+{% block workspace %}
+<header class="topbar">
+  <div>
+    <h1>Mostrador inteligente</h1>
+    <p>Ventas / Punto de venta</p>
+  </div>
+  <div class="topbar-status"><span></span> En línea <small>QUEVEDO, EC</small></div>
+</header>
+
+<div class="pos-layout">
+  <section class="pos-main">
+    <section class="price-context">
+      <label>
+        <span>CLIENTE / RAZÓN SOCIAL</span>
+        {% if base_datos %}
+        <select id="client-select">
+          <option value="">Selecciona un cliente activo</option>
+          {% for cliente in clientes %}
+          <option value="{{ cliente.id_cliente }}" {{ 'selected' if cliente.id_cliente == cliente_seleccionado }}>
+            {{ cliente.nombre }} · {{ cliente.identificacion }}
+          </option>
+          {% endfor %}
+        </select>
+        {% if not clientes %}<small>No hay clientes activos disponibles.</small>{% endif %}
+        {% else %}
+        <input value="Cliente de demostración" readonly>
+        {% endif %}
+      </label>
+      {% if base_datos %}
+      <div class="single-price">PRECIO DE CATÁLOGO<br><strong>Precio unitario</strong></div>
+      {% else %}
+      <div class="price-tabs" aria-label="Lista de precios">
+        <button type="button" data-list="cliente_final" class="{{ 'active' if lista == 'cliente_final' }}">Cliente final</button>
+        <button type="button" data-list="integrador" class="{{ 'active' if lista == 'integrador' }}">Integrador</button>
+        <button type="button" data-list="especial" class="{{ 'active' if lista == 'especial' }}">Especial</button>
+      </div>
+      {% endif %}
+    </section>
+
+    <div class="search-panel">
+      <h2>Punto de venta</h2>
+      <p>Asistencia técnica para vender con precisión.</p>
+      <form class="search-form" method="get">
+        <input name="q" value="{{ termino }}" placeholder="Código, nombre técnico o término local" autofocus>
+        <button class="primary-button" type="submit">Buscar <kbd>F2</kbd></button>
+      </form>
+    </div>
+
+    <section class="ai-assistant" aria-labelledby="assistant-title">
+      <div class="assistant-heading">
+        <div>
+          <span class="assistant-badge">GROQ AI</span>
+          <h2 id="assistant-title">Describe lo que necesita tu cliente</h2>
+        </div>
+        <span class="assistant-spark" aria-hidden="true">✦</span>
+      </div>
+      <form id="assistant-form">
+        <label for="assistant-query">Necesidad o aplicación</label>
+        <div class="assistant-input-row">
+          <textarea id="assistant-query" name="consulta" maxlength="500" required
+            placeholder="Ej.: necesito controlar automáticamente la presión de una bomba"></textarea>
+          <button class="primary-button" id="assistant-submit" type="submit"
+            {{ 'disabled' if not asistente_configurado }}>Consultar catálogo</button>
+        </div>
+      </form>
+      <p class="assistant-privacy">
+        La consulta y datos técnicos básicos del catálogo se envían a Groq. No incluyas
+        nombres, identificaciones ni otra información personal. La IA no confirma compatibilidad;
+        valida la ficha técnica antes de vender.
+      </p>
+      {% if not asistente_configurado %}
+      <p class="assistant-config">Configura GROQ_API_KEY en tu archivo .env para activar esta función.</p>
+      {% endif %}
+      <div id="assistant-result" aria-live="polite"></div>
+    </section>
+
+    {% if termino %}
+      {% if resultados %}
+      <div class="search-results">
+        {% if resultados|length > 1 %}
+        <div class="disambiguation">
+          <strong>IA / Varias coincidencias</strong>
+          <p>Confirma el uso real con el cliente antes de agregar un producto.</p>
+        </div>
+        {% endif %}
+        {% for producto in resultados %}
+        <article class="product-row">
+          <div>
+            <span class="product-code">{{ producto.codigo }}</span>
+            <h3>{{ producto.nombre }}</h3>
+            <p>{{ producto.categoria_origen }} · {{ producto.unidad_medida }}</p>
+          </div>
+          <div class="stock {{ 'danger' if producto.stock|int == 0 }}">
+            {{ producto.stock }} disponibles
+          </div>
+          <strong class="product-price">${{ '%.2f'|format(producto.precios[lista]) }}</strong>
+          <button class="secondary-button add-cart" data-codigo="{{ producto.codigo }}" {{ 'disabled' if producto.stock|int == 0 }}>
+            {{ 'Sin stock' if producto.stock|int == 0 else '+ Agregar' }}
+          </button>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <strong>No encontramos coincidencias</strong>
+        <p>Prueba con un código, nombre técnico o sinónimo local.</p>
+      </div>
+      {% endif %}
+    {% else %}
+    <div class="welcome-search">
+      <small>TERMINO LOCAL</small>
+      <span>Ejemplo: “bomba bala”, “contactor”, “cable 12”</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="cart-panel">
+    <h2>Venta en curso</h2>
+    {% set unidades_totales = namespace(valor=0) %}
+    {% for detalle in detalles %}
+      {% set unidades_totales.valor = unidades_totales.valor + detalle.cantidad|float %}
+    {% endfor %}
+    <p>{{ detalles|length }} producto{{ '' if detalles|length == 1 else 's' }} · {{ unidades_totales.valor|round(2) }} unidad{{ '' if unidades_totales.valor == 1 else 'es' }}</p>
+    <div class="cart-divider"></div>
+    {% for detalle in detalles %}
+    <div class="cart-item">
+      <div>
+        <strong>{{ detalle.nombre }}</strong>
+        <small>{{ detalle.codigo }} · {{ detalle.cantidad }} {{ detalle.unidad }}</small>
+      </div>
+      <div>
+        <strong>${{ '%.2f'|format(detalle.subtotal) }}</strong>
+        <button class="remove-cart" data-codigo="{{ detalle.codigo }}" aria-label="Eliminar {{ detalle.codigo }}">×</button>
+      </div>
+    </div>
+    {% else %}
+    <div class="cart-empty">Agrega productos desde el catálogo.</div>
+    {% endfor %}
+    <div class="cart-total">
+      <div><span>Subtotal</span><strong>${{ '%.2f'|format(subtotal) }}</strong></div>
+      <div><span>IVA 15%</span><strong>${{ '%.2f'|format(iva) }}</strong></div>
+      <div class="grand-total"><span>Total USD</span><strong>${{ '%.2f'|format(subtotal + iva) }}</strong></div>
+    </div>
+    <button class="primary-button sale-button" {{ 'disabled' if not detalles or (base_datos and not cliente_seleccionado) }}>Confirmar venta <span>F8 →</span></button>
+    <button class="outline-button quote-button" {{ 'disabled' if not detalles }}>Generar proforma <span>F4</span></button>
+  </aside>
+</div>
+
+<footer class="app-footer">
+  <span>PVIA / Asistencia técnica</span>
+  <span>USD · IVA 15% · {{ 'Precios de catálogo' if base_datos else 'Datos de demostración' }}</span>
+</footer>
+
+<script>
+async function postForm(url, data) {
+  const body = new URLSearchParams(data);
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body
+  });
+  return response.json();
+}
+
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".add-cart");
+  if (!button || button.disabled) return;
+  const result = await postForm("{{ url_for('add_cart') }}", {
+    codigo: button.dataset.codigo,
+    cantidad: "1"
+  });
+  if (!result.ok) alert(result.error);
+  else location.reload();
+});
+
+document.querySelectorAll(".remove-cart").forEach((button) => {
+  button.addEventListener("click", async () => {
+    await postForm("{{ url_for('remove_cart') }}", {codigo: button.dataset.codigo});
+    location.reload();
+  });
+});
+
+document.querySelectorAll(".price-tabs button").forEach((button) => {
+  button.addEventListener("click", async () => {
+    await postForm("{{ url_for('set_price_list') }}", {lista: button.dataset.list});
+    location.reload();
+  });
+});
+
+const clientSelect = document.getElementById("client-select");
+if (clientSelect) {
+  clientSelect.addEventListener("change", async () => {
+    const result = await postForm("{{ url_for('set_client') }}", {
+      id_cliente: clientSelect.value
+    });
+    if (!result.ok) {
+      alert(result.error);
+      return;
+    }
+    location.reload();
+  });
+}
+
+document.querySelector(".sale-button").addEventListener("click", async (event) => {
+  if (event.currentTarget.disabled) return;
+  const result = await postForm("{{ url_for('confirm_sale') }}", {});
+  if (!result.ok) alert(result.error);
+  else {
+    alert("Venta registrada: " + result.id);
+    location.href = "{{ url_for('pos') }}";
+  }
+});
+
+const assistantForm = document.getElementById("assistant-form");
+assistantForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = document.getElementById("assistant-submit");
+  const resultPanel = document.getElementById("assistant-result");
+  const query = document.getElementById("assistant-query").value.trim();
+  if (!query) return;
+  button.disabled = true;
+  button.textContent = "Consultando…";
+  resultPanel.replaceChildren();
+
+  try {
+    const response = await fetch("{{ url_for('asistente_catalogo') }}", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({consulta: query})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "No se pudo consultar la asistencia IA.");
+    renderAssistantResult(resultPanel, data);
+  } catch (error) {
+    const notice = document.createElement("p");
+    notice.className = "assistant-error";
+    notice.textContent = error.message || "No se pudo conectar con Groq.";
+    resultPanel.replaceChildren(notice);
+  } finally {
+    button.disabled = {{ 'false' if asistente_configurado else 'true' }};
+    button.textContent = "Consultar catálogo";
+  }
+});
+
+function renderAssistantResult(container, data) {
+  const result = document.createElement("div");
+  result.className = "assistant-response";
+  const message = document.createElement("p");
+  message.className = "assistant-message";
+  message.textContent = data.message;
+  result.appendChild(message);
+
+  if (data.questions.length) {
+    const heading = document.createElement("strong");
+    heading.textContent = "Para afinar la búsqueda:";
+    result.appendChild(heading);
+    const questions = document.createElement("ul");
+    data.questions.forEach((question) => {
+      const item = document.createElement("li");
+      item.textContent = question;
+      questions.appendChild(item);
+    });
+    result.appendChild(questions);
+  }
+
+  data.suggestions.forEach((product) => {
+    const card = document.createElement("article");
+    card.className = "assistant-product";
+    const details = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = product.nombre;
+    const code = document.createElement("small");
+    code.textContent = product.codigo;
+    const reason = document.createElement("p");
+    reason.textContent = product.motivo;
+    details.append(name, code, reason);
+
+    const availability = document.createElement("span");
+    availability.className = product.disponible ? "stock" : "stock danger";
+    availability.textContent = product.disponible
+      ? `${product.stock} disponibles`
+      : "Sin stock";
+    const price = document.createElement("strong");
+    price.className = "product-price";
+    price.textContent = `$${product.precio}`;
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "secondary-button add-cart";
+    add.dataset.codigo = product.codigo;
+    add.disabled = !product.disponible;
+    add.textContent = product.disponible ? "+ Agregar" : "Sin stock";
+    card.append(details, availability, price, add);
+    result.appendChild(card);
+  });
+
+  container.replaceChildren(result);
+}
+</script>
+{% endblock %}

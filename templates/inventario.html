@@ -1,0 +1,98 @@
+{% extends "app_shell.html" %}
+{% set active_page = 'inventario' %}
+{% block title %}Inventario | PVIA{% endblock %}
+{% block workspace %}
+<header class="topbar">
+  <div>
+    <h1>Gestión de productos</h1>
+    <p>Catálogo / Inventario</p>
+  </div>
+  <div class="topbar-status"><span></span> En línea <small>QUEVEDO, EC</small></div>
+</header>
+
+<div class="inventory-content">
+  {% if request.args.get('error') %}
+  <div class="alert alert-error">{{ request.args.get('error') }}</div>
+  {% endif %}
+  {% if request.args.get('ok') %}
+  <div class="alert alert-success">Movimiento registrado correctamente.</div>
+  {% endif %}
+
+  <section class="metric-grid">
+    <article><span>Productos críticos</span><strong>{{ alertas|length }}</strong><small>Revisar reposición</small></article>
+    <article><span>Ventas confirmadas</span><strong>${{ '%.2f'|format(total_ventas) }}</strong><small>Acumulado de demostración</small></article>
+    <article><span>Productos sin stock</span><strong>{{ productos|selectattr('stock', 'equalto', 0)|list|length }}</strong><small>Stock agotado</small></article>
+  </section>
+
+  <section class="inventory-toolbar">
+    <form method="get">
+      <input name="q" value="{{ termino }}" placeholder="Buscar por código, nombre o sinónimo...">
+    </form>
+    {% if usuario.rol in ['admin', 'inventory'] %}
+    <button class="primary-button" id="open-movement">+ Registrar movimiento</button>
+    {% endif %}
+  </section>
+
+  <div class="inventory-table-wrap">
+    <table class="inventory-table">
+      <thead>
+        <tr><th>Código</th><th>Nombre técnico</th><th>Sinónimos locales</th><th>Especificaciones</th><th>Categoría</th><th>Stock</th><th>Acción</th></tr>
+      </thead>
+      <tbody>
+        {% for producto in productos %}
+        <tr>
+          <td><strong>{{ producto.codigo }}</strong></td>
+          <td>{{ producto.nombre }}</td>
+          <td>{% for sinonimo in producto.sinonimos[:2] %}<span class="tag">{{ sinonimo }}</span>{% endfor %}</td>
+          <td>{% for clave, valor in producto.atributos_tecnicos.items() %}<span class="spec">{{ clave }}: {{ valor }}</span>{% endfor %}</td>
+          <td>{{ producto.categoria_origen }}</td>
+          <td><strong class="{{ 'danger-text' if producto.stock|int == 0 }}">{{ producto.stock }}</strong></td>
+          <td>
+            {% if usuario.rol in ['admin', 'inventory'] %}
+            <button class="secondary-button movement-row" data-codigo="{{ producto.codigo }}">+ Movimiento</button>
+            {% else %}
+            <span class="spec">Solo lectura</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if usuario.rol in ['admin', 'inventory'] %}
+<dialog id="movement-dialog">
+  <form method="post" action="{{ url_for('registrar_movimiento') }}" class="movement-form">
+    <h2>Registrar movimiento</h2>
+    <p>Actualiza el stock del catálogo seleccionado.</p>
+    <label>Código del producto<input name="codigo" id="movement-code" required></label>
+    <label>Tipo de movimiento
+      <select name="tipo" required><option value="ingreso">Ingreso</option><option value="salida">Salida</option></select>
+    </label>
+    <label>Cantidad<input name="cantidad" type="number" min="0.01" step="0.01" required></label>
+    <label>Motivo<input name="motivo" required></label>
+    <div class="dialog-actions">
+      <button type="button" class="outline-button" id="close-movement">Cancelar</button>
+      <button type="submit" class="primary-button">Registrar</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
+<script>
+const dialog = document.getElementById("movement-dialog");
+const codeInput = document.getElementById("movement-code");
+if (dialog) {
+  const openButton = document.getElementById("open-movement");
+  if (openButton) openButton.addEventListener("click", () => dialog.showModal());
+  document.getElementById("close-movement").addEventListener("click", () => dialog.close());
+  document.querySelectorAll(".movement-row").forEach((button) => {
+    button.addEventListener("click", () => {
+      codeInput.value = button.dataset.codigo;
+      dialog.showModal();
+    });
+  });
+}
+</script>
+{% endblock %}

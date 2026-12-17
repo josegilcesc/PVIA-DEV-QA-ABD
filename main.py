@@ -178,6 +178,12 @@ def main() -> None:
     """Carga configuración y repositorio, y libera la conexión al salir."""
     repo = RepositorioPVIA(get_settings())
     try:
+        if repo.settings.mode == "postgres":
+            print(
+                "La consola no implementa autenticación ni operaciones para el esquema "
+                "real de la VM. Usa la interfaz web con sesión y permisos: python web_app.py"
+            )
+            return
         repo.inicializar_catalogo_si_vacio()
         print(f"Modo de persistencia: {repo.settings.mode}")
         ejecutar_menu(repo)
